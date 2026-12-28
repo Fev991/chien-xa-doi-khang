@@ -1,7 +1,7 @@
 {
-  "version": "1.1.1",
-  "build": 3,
+  "version": "1.2.0",
+  "build": 4,
   "minApkVersion": 1,
   "manifestUrl": "https://fev991.github.io/chien-xa-doi-khang/ota/version.json",
-  "notes": "Online 1v1 Mã Phòng (WebRTC), PWA, lưu cài đặt, Fullscreen & nút tải APK"
+  "notes": "2 bản đồ mới (Bắc Cực Mặt Băng & Dung Nham Cổng Dịch Chuyển), 2v2 Đồng Đội, Thành Tựu Thưởng Xu & Biểu Cảm"
 }

@@ -204,8 +204,85 @@
         { x: 420, y: 640, w: 140, h: 135, treeStyle: 'holo' },
         { x: 1040, y: 125, w: 140, h: 135, treeStyle: 'holo' }
       ]
+    },
+    arctic: {
+      id: 'arctic', name: 'Bắc Cực Băng', fullName: 'Bắc Cực Băng Giá', biome: 'arctic',
+      spawns: [{ x: 150, y: 450, a: 0 }, { x: 1450, y: 450, a: Math.PI }, { x: 180, y: 210, a: 0 }, { x: 1420, y: 690, a: Math.PI }],
+      walls: [
+        { x: 340, y: 150, w: 66, h: 160, sprite: 'crateMetal' },
+        { x: 340, y: 590, w: 66, h: 160, sprite: 'crateMetal' },
+        { x: 1194, y: 150, w: 66, h: 160, sprite: 'crateMetal' },
+        { x: 1194, y: 590, w: 66, h: 160, sprite: 'crateMetal' },
+        { x: 740, y: 390, w: 120, h: 120, sprite: 'crateMetal' }
+      ],
+      barricades: [
+        { x: 540, y: 230, w: 96, h: 38, hp: 50, sprite: 'barricadeMetal' },
+        { x: 964, y: 632, w: 96, h: 38, hp: 50, sprite: 'barricadeMetal' },
+        { x: 540, y: 632, w: 96, h: 38, hp: 50, sprite: 'barricadeMetal' },
+        { x: 964, y: 230, w: 96, h: 38, hp: 50, sprite: 'barricadeMetal' }
+      ],
+      explosiveBarrels: [
+        { x: 650, y: 450, r: 22 }, { x: 950, y: 450, r: 22 },
+        { x: 800, y: 180, r: 22 }, { x: 800, y: 720, r: 22 }
+      ],
+      boostPads: [
+        { x: 756, y: 80, w: 88, h: 46, dir: 1 },
+        { x: 756, y: 774, w: 88, h: 46, dir: -1 }
+      ],
+      stealthZones: [
+        { x: 170, y: 650, w: 135, h: 130, treeStyle: 'green' },
+        { x: 1295, y: 120, w: 135, h: 130, treeStyle: 'green' }
+      ],
+      iceZones: [
+        { x: 470, y: 320, w: 220, h: 260 },
+        { x: 910, y: 320, w: 220, h: 260 }
+      ]
+    },
+    volcano: {
+      id: 'volcano', name: 'Pháo Đài Nham', fullName: 'Pháo Đài Dung Nham', biome: 'volcano',
+      spawns: [{ x: 150, y: 450, a: 0 }, { x: 1450, y: 450, a: Math.PI }, { x: 170, y: 690, a: 0 }, { x: 1430, y: 210, a: Math.PI }],
+      walls: [
+        { x: 320, y: 340, w: 62, h: 220, sprite: null },
+        { x: 1218, y: 340, w: 62, h: 220, sprite: null },
+        { x: 640, y: 120, w: 110, h: 52, sprite: null },
+        { x: 850, y: 120, w: 110, h: 52, sprite: null },
+        { x: 640, y: 728, w: 110, h: 52, sprite: null },
+        { x: 850, y: 728, w: 110, h: 52, sprite: null }
+      ],
+      barricades: [
+        { x: 560, y: 396, w: 46, h: 108, hp: 55, sprite: 'barricadeMetal' },
+        { x: 994, y: 396, w: 46, h: 108, hp: 55, sprite: 'barricadeMetal' },
+        { x: 750, y: 280, w: 100, h: 36, hp: 50, sprite: 'barricadeMetal' },
+        { x: 750, y: 584, w: 100, h: 36, hp: 50, sprite: 'barricadeMetal' }
+      ],
+      explosiveBarrels: [
+        { x: 470, y: 240, r: 22 }, { x: 1130, y: 660, r: 22 },
+        { x: 470, y: 660, r: 22 }, { x: 1130, y: 240, r: 22 }
+      ],
+      boostPads: [
+        { x: 756, y: 427, w: 88, h: 46, dir: 1 }
+      ],
+      stealthZones: [
+        { x: 420, y: 100, w: 140, h: 115, treeStyle: 'holo' },
+        { x: 1040, y: 685, w: 140, h: 115, treeStyle: 'holo' }
+      ],
+      portals: [
+        { id: 'A', x: 230, y: 160, r: 30, targetId: 'B', color: '#38bdf8' },
+        { id: 'B', x: 1370, y: 740, r: 30, targetId: 'A', color: '#f97316' }
+      ]
     }
   };
+
+  // Achievements / Milestones with automatic Coin Rewards
+  const ACHIEVEMENTS = [
+    { id: 'first_win',    icon: '🥇', name: 'Chiến Thắng Đầu Tiên', reward: 50 },
+    { id: 'crate_hunter', icon: '✈️', name: 'Thợ Săn Hòm Quà (5 hòm)', reward: 60 },
+    { id: 'barrel_boom',  icon: '💥', name: 'Chuyên Gia Chất Nổ', reward: 80 },
+    { id: 'boss_slayer',  icon: '☠️', name: 'Sát Thủ Boss Khổng Lồ', reward: 100 },
+    { id: 'streak_3',     icon: '🔥', name: 'Chuỗi Thắng 3 Trận', reward: 90 }
+  ];
+
+  const EMOTES = ['😎', '🔥', '😂', '👍'];
 
   // Garage Upgrades (saved via localStorage, applied in Solo / Survival)
   const UPGRADES = {
@@ -224,6 +301,7 @@
     bestWave: 0,
     cratesCollected: 0,
     unlockedTanks: ['vanguard', 'striker', 'titan'],
+    achievements: [],
     upgrades: { armor: 0, firepower: 0, reload: 0 },
     prefs: {
       tankP1: 'vanguard',
@@ -249,9 +327,20 @@
           this.data.upgrades = Object.assign({ armor: 0, firepower: 0, reload: 0 }, parsed.upgrades || {});
           this.data.prefs = Object.assign(JSON.parse(JSON.stringify(DEFAULT_SAVE.prefs)), parsed.prefs || {});
           if (!Array.isArray(this.data.unlockedTanks)) this.data.unlockedTanks = ['vanguard', 'striker', 'titan'];
+          if (!Array.isArray(this.data.achievements)) this.data.achievements = [];
         }
       } catch (_) {}
       return this.data;
+    },
+    unlockAchievement(id) {
+      if (!Array.isArray(this.data.achievements)) this.data.achievements = [];
+      if (this.data.achievements.includes(id)) return null;
+      const ach = ACHIEVEMENTS.find(a => a.id === id);
+      if (!ach) return null;
+      this.data.achievements.push(id);
+      this.data.coins += ach.reward;
+      this.save();
+      return ach;
     },
     setPref(key, val) {
       if (!this.data.prefs) this.data.prefs = Object.assign({}, DEFAULT_SAVE.prefs);
@@ -299,6 +388,7 @@
   global.GameData = {
     WORLD_W, WORLD_H, CELL, GRID_COLS, GRID_ROWS,
     ASSET_BASE, SPRITE_LIST, AIRDROP_SKILLS, TANK_CLASSES,
-    BOSS_TEMPLATE, SURVIVAL_WAVES, AI_PRESETS, MAPS, UPGRADES, SaveManager
+    BOSS_TEMPLATE, SURVIVAL_WAVES, AI_PRESETS, MAPS, UPGRADES,
+    ACHIEVEMENTS, EMOTES, SaveManager
   };
 })(window);

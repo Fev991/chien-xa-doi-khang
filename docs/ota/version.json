@@ -1,9 +1,9 @@
 {
-  "version": "1.1.1",
-  "build": 3,
+  "version": "1.2.0",
+  "build": 4,
   "minApkVersion": 1,
   "bundleUrl": "bundle.zip",
-  "bundleSizeKB": 222,
-  "notes": "Online 1v1 Mã Phòng (WebRTC), PWA, lưu cài đặt, Fullscreen & nút tải APK",
-  "updatedAt": "2026-12-28T10:48:03.193Z"
+  "bundleSizeKB": 226.3,
+  "notes": "2 bản đồ mới (Bắc Cực Mặt Băng & Dung Nham Cổng Dịch Chuyển), 2v2 Đồng Đội, Thành Tựu Thưởng Xu & Biểu Cảm",
+  "updatedAt": "2026-12-28T10:57:28.520Z"
 }

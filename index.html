@@ -277,7 +277,7 @@
   .wallet-pill.bt-live { background: rgba(56, 189, 248, 0.16); border-color: rgba(56, 189, 248, 0.55); color: #bae6fd; cursor: pointer; }
 
   /* Quick Mode Tabs right on Lobby */
-  .mode-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+  .mode-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-bottom: 14px; }
   .mode-tab {
     padding: 9px 10px; border-radius: 10px;
     border: 1.5px solid var(--border); background: var(--surface-2);
@@ -405,7 +405,7 @@
   .upg-btn:disabled { opacity: 0.45; cursor: default; }
 
   /* Maps */
-  .map-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .map-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 11px; }
   .map-card {
     background: var(--surface-2); border: 1.5px solid var(--border);
     border-radius: 12px; padding: 10px; cursor: pointer; transition: 0.15s; text-align: left;
@@ -619,6 +619,7 @@
         <button id="btn-hud-toggle" class="hud-btn">Ẩn nút</button>
         <button id="btn-sound" class="hud-btn">🔊</button>
         <button id="btn-bgm" class="hud-btn" title="Bật/Tắt nhạc nền">🎵</button>
+        <button id="btn-emote" class="hud-btn" title="Thả biểu cảm (Phím 1-4)">😀</button>
         <button id="btn-hud-fs" class="hud-btn" title="Toàn màn hình">⛶</button>
         <button id="btn-pause" class="hud-btn">Tạm dừng</button>
       </div>
@@ -700,8 +701,9 @@
 
         <div class="mode-tabs">
           <button class="mode-tab selected" data-mode="ai">🤖 1P vs AI<small id="tab-ai-sub">AI Thường · Bo3</small></button>
+          <button class="mode-tab" data-mode="2v2">🤝 2v2 Đồng Đội<small>Bạn + AI vs 2 AI</small></button>
           <button class="mode-tab surv" data-mode="survival">☠️ Sinh Tồn · Boss<small id="tab-surv-sub">5 Đợt + 2 Boss</small></button>
-          <button class="mode-tab" data-mode="pvp">📡 1v1 PvP / Bluetooth<small id="tab-pvp-sub">2 người / 2 máy</small></button>
+          <button class="mode-tab" data-mode="pvp">🌐 1v1 PvP / BT<small id="tab-pvp-sub">2 người / 2 máy</small></button>
         </div>
         <div id="pvp-quick-tip" style="display:none;margin:-6px 0 12px 0;padding:7px 11px;border-radius:8px;background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.3);font-size:11.5px;color:#bae6fd;text-align:left;">
           <b>Cách đấu 1v1:</b> Bấm <b>VÀO TRẬN NGAY</b> để chơi 2 người trên 1 máy (P1: WASD+F · P2: Mũi tên+L), hoặc bấm <b style="text-decoration:underline;cursor:pointer;" data-goto="settings">Cài Đặt & 1v1 Online/Bluetooth</b> để tạo mã phòng chơi từ xa hoặc ghép Bluetooth!
@@ -812,18 +814,21 @@
             <button class="upg-btn" data-upg="reload" id="upg-btn-reload">🪙 45</button>
           </div>
         </div>
+
+        <div class="section-label" style="margin-top:12px;">🏆 Thành Tựu Thưởng Xu</div>
+        <div id="ach-strip" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
       </div>
     </div>
 
-    <!-- SCREEN 3: MAPS -->
+    <!-- SCREEN 3: MAPS (5 UNIQUE ARENAS) -->
     <div id="screen-maps" class="screen">
       <div class="sub-panel">
         <div class="sub-header">
           <div class="sub-header-left">
             <button class="back-btn" data-goto="lobby">← Sảnh chính</button>
             <div>
-              <h2 class="sub-title">CHỌN CHIẾN TRƯỜNG</h2>
-              <div class="sub-desc">Mỗi bản đồ đều có máy bay thả Hòm Quà & thùng xăng nổ</div>
+              <h2 class="sub-title">CHỌN CHIẾN TRƯỜNG (5 BẢN ĐỒ)</h2>
+              <div class="sub-desc">Mỗi bản đồ có địa hình & cơ chế riêng (Băng trơn, Cổng Dịch Chuyển, Hòm Quà)</div>
             </div>
           </div>
           <button class="cta-btn" style="padding:8px 16px;font-size:12.5px;" data-goto="lobby">Xong ✓</button>
@@ -832,18 +837,28 @@
         <div class="map-grid" id="map-selector">
           <div class="map-card selected" data-map="grassland">
             <canvas class="map-thumb" id="thumb-grassland" width="220" height="124"></canvas>
-            <div class="map-name">Thảo Nguyên Chiến Trận</div>
-            <div class="map-desc">3 làn chuẩn rộng rãi, bụi cây ẩn nấp hai cánh và 4 thùng xăng đỏ nổ lan.</div>
+            <div class="map-name">🌿 Thảo Nguyên Chiến Trận</div>
+            <div class="map-desc">3 làn chuẩn rộng rãi, bụi cây ẩn nấp hai cánh & 4 thùng xăng đỏ nổ lan.</div>
           </div>
           <div class="map-card" data-map="desert">
             <canvas class="map-thumb" id="thumb-desert" width="220" height="124"></canvas>
-            <div class="map-name">Hẻm Núi Sa Mạc</div>
-            <div class="map-desc">Lối bọc sườn chéo chiến thuật, ngã tư giao tranh và bệ tăng tốc góc sân.</div>
+            <div class="map-name">🏜️ Hẻm Núi Sa Mạc</div>
+            <div class="map-desc">Lối bọc sườn chéo chiến thuật, ngã tư giao tranh & bệ tăng tốc góc sân.</div>
           </div>
           <div class="map-card" data-map="cyber">
             <canvas class="map-thumb" id="thumb-cyber" width="220" height="124"></canvas>
-            <div class="map-name">Đấu Trường Cyber</div>
+            <div class="map-name">⚡ Đấu Trường Cyber</div>
             <div class="map-desc">Đấu trường neon tốc độ cao, khu giữa thoáng để tranh hòm tiếp tế.</div>
+          </div>
+          <div class="map-card" data-map="arctic">
+            <canvas class="map-thumb" id="thumb-arctic" width="220" height="124"></canvas>
+            <div class="map-name">❄️ Bắc Cực Băng Giá</div>
+            <div class="map-desc">Vùng <b>Mặt Băng Trơn</b> giúp xe drift trượt tốc độ cao cực đã tay!</div>
+          </div>
+          <div class="map-card" data-map="volcano">
+            <canvas class="map-thumb" id="thumb-volcano" width="220" height="124"></canvas>
+            <div class="map-name">🌋 Pháo Đài Dung Nham</div>
+            <div class="map-desc"><b>2 Cổng Dịch Chuyển (🌀)</b> biến cả xe lẫn đạn xuyên sang sau lưng địch!</div>
           </div>
         </div>
       </div>

@@ -4,7 +4,8 @@
   const {
     WORLD_W, WORLD_H, CELL, GRID_COLS, GRID_ROWS,
     ASSET_BASE, SPRITE_LIST, AIRDROP_SKILLS, TANK_CLASSES,
-    BOSS_TEMPLATE, SURVIVAL_WAVES, AI_PRESETS, MAPS, UPGRADES, SaveManager
+    BOSS_TEMPLATE, SURVIVAL_WAVES, AI_PRESETS, MAPS, UPGRADES,
+    ACHIEVEMENTS, EMOTES, SaveManager
   } = window.GameData;
   const SoundFX = window.SoundFX;
   const Net = window.TankNetBridge;
@@ -157,6 +158,8 @@
   let explosiveBarrels = [];
   let boostPads = [];
   let stealthZones = [];
+  let iceZones = [];
+  let portals = [];
   let pickups = [];
   let bullets = [];
   let particles = [];
@@ -192,7 +195,26 @@
     combatBanner.textContent = msg;
     combatBanner.style.borderColor = borderColor;
     combatBanner.classList.remove('hidden');
-    bannerHideId = setTimeout(() => { combatBanner.classList.add('hidden'); bannerHideId = null; }, 2000);
+    bannerHideId = setTimeout(() => { combatBanner.classList.add('hidden'); bannerHideId = null; }, 2200);
+  }
+
+  function tryUnlockAchievement(id) {
+    const ach = SaveManager.unlockAchievement(id);
+    if (!ach) return;
+    SoundFX.upgrade();
+    showCombatBanner(`🏆 THÀNH TỰU: ${ach.icon} ${ach.name} (+${ach.reward} Xu!)`, '#f59e0b');
+    syncWalletAndUpgradesUI();
+  }
+
+  let emoteCycleIdx = 0;
+  function triggerTankEmote(tank, emoji) {
+    if (!tank || tank.hp <= 0) return;
+    tank.emote = emoji;
+    tank.emoteTimer = 2.0;
+    SoundFX.playTone(620, 840, 0.08, 'sine', 0.06);
+    if (isNetHost() || isNetClient()) {
+      Net.sendPacket({ t: 'evt', kind: 'emote', id: tank.id, emoji });
+    }
   }
 
   // ================= 2D GRID BFS PATHFINDING =================
@@ -339,6 +361,49 @@
       bgCtx.save(); bgCtx.strokeStyle = 'rgba(255,255,255,0.3)'; bgCtx.lineWidth = 3; bgCtx.setLineDash([14, 10]);
       bgCtx.beginPath(); bgCtx.arc(WORLD_W / 2, WORLD_H / 2, 155, 0, Math.PI * 2); bgCtx.stroke();
       bgCtx.setLineDash([]); bgCtx.restore();
+    } else if (mapDef.biome === 'arctic') {
+      // Arctic Snow Tundra Biome
+      const grad = bgCtx.createRadialGradient(WORLD_W / 2, WORLD_H / 2, 120, WORLD_W / 2, WORLD_H / 2, 980);
+      grad.addColorStop(0, '#dbeafe');
+      grad.addColorStop(1, '#93c5fd');
+      bgCtx.fillStyle = grad;
+      bgCtx.fillRect(0, 0, WORLD_W, WORLD_H);
+
+      bgCtx.strokeStyle = 'rgba(15, 23, 42, 0.07)'; bgCtx.lineWidth = 1;
+      for (let x = 0; x <= WORLD_W; x += 64) { bgCtx.beginPath(); bgCtx.moveTo(x, 0); bgCtx.lineTo(x, WORLD_H); bgCtx.stroke(); }
+      for (let y = 0; y <= WORLD_H; y += 64) { bgCtx.beginPath(); bgCtx.moveTo(0, y); bgCtx.lineTo(WORLD_W, y); bgCtx.stroke(); }
+
+      // Snowdrifts & frozen runway
+      bgCtx.fillStyle = 'rgba(255, 255, 255, 0.42)';
+      bgCtx.fillRect(0, WORLD_H / 2 - 48, WORLD_W, 96);
+      bgCtx.fillRect(WORLD_W / 2 - 48, 0, 96, WORLD_H);
+
+      bgCtx.save(); bgCtx.strokeStyle = 'rgba(14, 116, 144, 0.35)'; bgCtx.lineWidth = 3; bgCtx.setLineDash([14, 10]);
+      bgCtx.beginPath(); bgCtx.arc(WORLD_W / 2, WORLD_H / 2, 165, 0, Math.PI * 2); bgCtx.stroke();
+      bgCtx.setLineDash([]); bgCtx.restore();
+    } else if (mapDef.biome === 'volcano') {
+      // Volcanic Basalt & Glowing Magma Cracks Biome
+      bgCtx.fillStyle = '#181014';
+      bgCtx.fillRect(0, 0, WORLD_W, WORLD_H);
+
+      // Glowing magma fissures
+      bgCtx.save();
+      bgCtx.strokeStyle = 'rgba(249, 115, 22, 0.25)'; bgCtx.lineWidth = 10;
+      bgCtx.beginPath();
+      bgCtx.moveTo(0, 120); bgCtx.lineTo(380, 280); bgCtx.lineTo(740, 200); bgCtx.lineTo(1220, 620); bgCtx.lineTo(1600, 780);
+      bgCtx.moveTo(0, 760); bgCtx.lineTo(440, 620); bgCtx.lineTo(900, 700); bgCtx.lineTo(1320, 260); bgCtx.lineTo(1600, 140);
+      bgCtx.stroke();
+      bgCtx.strokeStyle = 'rgba(251, 191, 36, 0.55)'; bgCtx.lineWidth = 3;
+      bgCtx.stroke();
+
+      // Armored steel arena grid
+      bgCtx.strokeStyle = 'rgba(255, 140, 60, 0.08)'; bgCtx.lineWidth = 1;
+      for (let x = 0; x <= WORLD_W; x += 50) { bgCtx.beginPath(); bgCtx.moveTo(x, 0); bgCtx.lineTo(x, WORLD_H); bgCtx.stroke(); }
+      for (let y = 0; y <= WORLD_H; y += 50) { bgCtx.beginPath(); bgCtx.moveTo(0, y); bgCtx.lineTo(WORLD_W, y); bgCtx.stroke(); }
+
+      bgCtx.strokeStyle = 'rgba(249, 115, 22, 0.35)'; bgCtx.lineWidth = 3; bgCtx.setLineDash([14, 8]);
+      bgCtx.beginPath(); bgCtx.arc(WORLD_W / 2, WORLD_H / 2, 160, 0, Math.PI * 2); bgCtx.stroke();
+      bgCtx.setLineDash([]); bgCtx.restore();
     } else {
       bgCtx.fillStyle = '#09101d'; bgCtx.fillRect(0, 0, WORLD_W, WORLD_H);
       bgCtx.strokeStyle = 'rgba(56, 189, 248, 0.065)'; bgCtx.lineWidth = 1;
@@ -374,6 +439,8 @@
     explosiveBarrels = mapDef.explosiveBarrels.map(eb => ({ ...eb, hp: 20 }));
     boostPads = mapDef.boostPads.map(bp => ({ ...bp }));
     stealthZones = mapDef.stealthZones.map(sz => ({ ...sz }));
+    iceZones = (mapDef.iceZones || []).map(iz => ({ ...iz }));
+    portals = (mapDef.portals || []).map(pt => ({ ...pt }));
 
     pickups = []; bullets = []; particles = []; explosions = [];
     muzzleFlashes = []; treadMarks = []; shockwaves = []; floatingTexts = [];
@@ -434,7 +501,8 @@
       fireCd: 0, specialCd: 0, dashCd: 0, dashTimer: 0, dashDx: 0, dashDy: 0,
       shieldCd: 0, shieldTimer: 0,
       inStealthZone: false, revealTimer: 0, stealth: false,
-      boostTimer: 0, telegraphTimer: 0,
+      boostTimer: 0, telegraphTimer: 0, portalCd: 0,
+      emote: '', emoteTimer: 0,
       buff: null, buffTimer: 0,
       brain: isAI ? createBrain(x, y) : null
     };
@@ -464,6 +532,7 @@
       inStealthZone: false, revealTimer: 0, stealth: false,
       boostTimer: 0, telegraphTimer: 0,
       buff: null, buffTimer: 0,
+      portalCd: 0, emote: '', emoteTimer: 0,
       brain: createBrain(x, y)
     };
   }
@@ -525,6 +594,30 @@
     buildArena();
     const mapDef = MAPS[selectedMapId] || MAPS.grassland;
     const sp = mapDef.spawns;
+
+    if (mode === '2v2') {
+      tanks = [
+        createTank(1, 1, sp[0].x, sp[0].y, sp[0].a, selectedTankP1, false),
+        createTank(3, 1, sp[2] ? sp[2].x : 180, sp[2] ? sp[2].y : 210, 0, pickAIClass(), true, { hpMult: 0.9, dmgMult: 0.8 }),
+        createTank(2, 2, sp[1].x, sp[1].y, sp[1].a, pickAIClass(), true),
+        createTank(4, 2, sp[3] ? sp[3].x : 1420, sp[3] ? sp[3].y : 690, Math.PI, pickAIClass(), true)
+      ];
+      tanks[1].isAlly = true;
+      p2HudCard.style.display = 'flex';
+      bossBarWrap.classList.add('hidden');
+      p1NameEl.textContent = 'ĐỘI XANH (2v2)';
+      p2NameEl.textContent = 'ĐỘI ĐỎ (2 AI)';
+      p1ClassTag.textContent = tanks[0].className;
+      p2ClassTag.textContent = '2 CHIẾN XA';
+      drawTankIconCanvas(document.getElementById('hud-p1-icon'), tanks[0].classId, 1);
+      drawTankIconCanvas(document.getElementById('hud-p2-icon'), tanks[2].classId, 2);
+      hp1Trail.style.width = '100%'; hp2Trail.style.width = '100%';
+      p1BuffEl.classList.add('hidden'); p2BuffEl.classList.add('hidden');
+      airdropToast.classList.add('hidden');
+      updateScoreHUD(); updateHUD();
+      return;
+    }
+
     const p2Class = mode === 'ai' ? pickAIClass() : selectedTankP2;
 
     tanks = [
@@ -654,6 +747,7 @@
     if (t.id === 1) {
       SaveManager.data.cratesCollected++;
       SaveManager.save();
+      if (SaveManager.data.cratesCollected >= 5) tryUnlockAchievement('crate_hunter');
     }
     t.buff = skill;
     t.buffTimer = skill.dur;
@@ -805,8 +899,10 @@
       if (fromBarrel) {
         showCombatBanner('💥 NỔ THÙNG XĂNG HẠ GỤC!', '#f97316');
         Net.emitEvent('banner', { msg: '💥 NỔ THÙNG XĂNG HẠ GỤC!', col: '#f97316' });
+        if (attackerTeam === 1 && t.team === 2) tryUnlockAchievement('barrel_boom');
       } else if (t.isBoss) {
         showCombatBanner('🏆 ĐÃ HẠ GỤC BOSS KHỔNG LỒ!', '#f59e0b');
+        tryUnlockAchievement('boss_slayer');
       }
     }
   }
@@ -1200,12 +1296,14 @@
       p1Won = scores.p1 > scores.p2 || (scores.p1 === scores.p2 && lastWinnerId === 1);
       const isDraw = scores.p1 === scores.p2 && lastWinnerId === 0;
 
-      if (mode === 'ai') {
+      if (mode === 'ai' || mode === '2v2') {
         if (p1Won) {
-          earnedCoins = AI_PRESETS[aiDiff].rewardCoins + stats.crates * 6;
+          earnedCoins = AI_PRESETS[aiDiff].rewardCoins + (mode === '2v2' ? 20 : 0) + stats.crates * 6;
           SaveManager.data.wins++;
           SaveManager.data.streak++;
           SaveManager.data.bestStreak = Math.max(SaveManager.data.bestStreak, SaveManager.data.streak);
+          tryUnlockAchievement('first_win');
+          if (SaveManager.data.streak >= 3) tryUnlockAchievement('streak_3');
         } else {
           SaveManager.data.streak = 0;
         }
@@ -1346,6 +1444,10 @@
   Net.onGameEvent = evt => {
     if (evt.kind === 'toast') { showAirdropToast(evt.msg); SoundFX.airdropAlert(); SoundFX.planePass(); }
     else if (evt.kind === 'banner') { showCombatBanner(evt.msg, evt.col || '#38bdf8'); }
+    else if (evt.kind === 'emote') {
+      const tk = tanks.find(x => x.id === evt.id);
+      if (tk) { tk.emote = evt.emoji; tk.emoteTimer = 2.0; SoundFX.playTone(620, 840, 0.08, 'sine', 0.05); }
+    }
     else if (evt.kind === 'fx') {
       if (evt.kind === 'fx' && evt.txt) spawnFloatingText(evt.x, evt.y - 26, evt.txt, evt.col || '#fff', 1.1);
       spawnBurst(evt.x, evt.y, evt.col || '#fbbf24', 14, 180);
@@ -1473,7 +1575,7 @@
 
       let inp;
       if (t.id === 1) inp = getLocalPrimaryInput(t);
-      else if (t.isAI) inp = getAIInput(t, tanks[0], dt);
+      else if (t.isAI) inp = getAIInput(t, findNearestEnemy(t) || tanks[0], dt);
       else if (isNetHost()) inp = Net.remoteInput;
       else inp = getLocalP2KeyboardInput();
 
@@ -1485,6 +1587,8 @@
       t.boostTimer = Math.max(0, t.boostTimer - dt);
       t.revealTimer = Math.max(0, t.revealTimer - dt);
       t.hitFlash = Math.max(0, t.hitFlash - dt);
+      t.portalCd = Math.max(0, (t.portalCd || 0) - dt);
+      t.emoteTimer = Math.max(0, (t.emoteTimer || 0) - dt);
       t.recoil = Math.max(0, t.recoil - dt * 28);
       if (t.buffTimer > 0) { t.buffTimer = Math.max(0, t.buffTimer - dt); if (t.buffTimer <= 0) t.buff = null; }
 
@@ -1497,6 +1601,8 @@
       t.inStealthZone = stealthZones.some(z => t.x > z.x && t.x < z.x + z.w && t.y > z.y && t.y < z.y + z.h);
       t.stealth = t.inStealthZone && t.revealTimer <= 0;
 
+      const onIce = iceZones.some(z => t.x > z.x && t.x < z.x + z.w && t.y > z.y && t.y < z.y + z.h);
+
       if (boostPads.some(p => t.x > p.x && t.x < p.x + p.w && t.y > p.y && t.y < p.y + p.h)) {
         if (t.boostTimer < 0.4) { spawnFloatingText(t.x, t.y - 34, '⚡ TĂNG TỐC!', '#10b981', 0.9); SoundFX.playTone(460, 740, 0.12, 'triangle', 0.06); }
         t.boostTimer = 2.0;
@@ -1504,7 +1610,7 @@
 
       const prevX = t.x, prevY = t.y;
       const overdriveSpd = (t.buff && t.buff.id === 'overdrive') ? 1.25 : 1.0;
-      const maxSpd = t.speed * (t.boostTimer > 0 ? 1.4 : 1) * overdriveSpd;
+      const maxSpd = t.speed * (t.boostTimer > 0 ? 1.4 : 1) * overdriveSpd * (onIce ? 1.12 : 1);
 
       if (t.dashTimer > 0) {
         t.dashTimer -= dt;
@@ -1513,14 +1619,35 @@
         const mag = Math.hypot(inp.dx, inp.dy);
         const tvx = mag > 0.08 ? (inp.dx / Math.max(1, mag)) * maxSpd : 0;
         const tvy = mag > 0.08 ? (inp.dy / Math.max(1, mag)) * maxSpd : 0;
-        const accel = Math.min(1, dt * 15);
+        // Slippery drift acceleration on Arctic Ice!
+        const accel = Math.min(1, dt * (onIce ? 3.8 : 15));
         t.vx += (tvx - t.vx) * accel;
         t.vy += (tvy - t.vy) * accel;
-        if (mag > 0.08) t.angle = rotateAngleTowards(t.angle, Math.atan2(tvy, tvx), 11.5 * dt);
+        if (mag > 0.08) t.angle = rotateAngleTowards(t.angle, Math.atan2(tvy, tvx), (onIce ? 8.5 : 11.5) * dt);
       }
 
       t.x += t.vx * dt; t.y += t.vy * dt;
       resolveTankWalls(t);
+
+      // Quantum Warp Portals (Volcano map)
+      if (portals.length >= 2 && t.portalCd <= 0) {
+        for (const pt of portals) {
+          if (Math.hypot(t.x - pt.x, t.y - pt.y) < pt.r + t.r * 0.4) {
+            const dst = portals.find(p => p.id === pt.targetId);
+            if (dst) {
+              spawnBurst(t.x, t.y, pt.color, 16, 170);
+              t.x = dst.x; t.y = dst.y;
+              t.portalCd = 3.2;
+              resolveTankWalls(t);
+              spawnBurst(t.x, t.y, dst.color, 18, 190);
+              shockwaves.push({ x: dst.x, y: dst.y, r: 8, maxR: 54, color: dst.color, life: 0.3 });
+              spawnFloatingText(t.x, t.y - 36, '🌀 DỊCH CHUYỂN!', dst.color, 1.0);
+              SoundFX.playTone(320, 960, 0.2, 'sine', 0.09);
+            }
+            break;
+          }
+        }
+      }
 
       t.trackDist += Math.hypot(t.x - prevX, t.y - prevY);
       if (t.trackDist >= 22) {
@@ -1676,6 +1803,24 @@
         }
         if (b.dead) break;
 
+        // Bullet Warp through Portals (1 straight warp per bullet!)
+        if (!b.warped && portals.length >= 2) {
+          for (const pt of portals) {
+            if (Math.hypot(b.x - pt.x, b.y - pt.y) < pt.r) {
+              const dst = portals.find(p => p.id === pt.targetId);
+              if (dst) {
+                b.warped = true;
+                spawnBurst(b.x, b.y, pt.color, 6, 120);
+                b.x = dst.x; b.y = dst.y;
+                b.trail = [{ x: b.x, y: b.y }];
+                spawnBurst(b.x, b.y, dst.color, 8, 140);
+                SoundFX.ricochet();
+              }
+              break;
+            }
+          }
+        }
+
         // Tanks
         for (const t of tanks) {
           if (t.hp <= 0 || t.team === b.ownerTeam) continue;
@@ -1728,10 +1873,32 @@
       return;
     }
 
+    // Handle 2v2 Team Battle deaths & round finish
+    if (mode === '2v2') {
+      for (const tk of tanks) {
+        if (tk.hp <= 0 && !tk._exploded) {
+          tk._exploded = true;
+          spawnExplosion(tk.x, tk.y, 1.5, false);
+          spawnBurst(tk.x, tk.y, tk.color, 30, 260);
+          shakeMag = Math.max(shakeMag, 12);
+          SoundFX.explosion(true);
+        }
+      }
+      updateEffects(dt);
+      updateHUD();
+      const t1Alive = tanks.filter(tk => tk.team === 1 && tk.hp > 0).length;
+      const t2Alive = tanks.filter(tk => tk.team === 2 && tk.hp > 0).length;
+      if (t1Alive === 0 || t2Alive === 0) {
+        if (t1Alive === 0 && t2Alive === 0) finishRound(0);
+        else finishRound(t2Alive === 0 ? 1 : 2);
+      }
+      return;
+    }
+
     updateEffects(dt);
     updateHUD();
 
-    // Host broadcasts 20Hz snapshot to Bluetooth Client
+    // Host broadcasts 20Hz snapshot to Bluetooth/Online Client
     if (isNetHost()) Net.emitSnapshot(buildSnapshotPacket());
 
     const p1Dead = tanks[0].hp <= 0;
@@ -1821,6 +1988,28 @@
         bossBarWrap.classList.add('hidden');
       }
       updateScoreHUD();
+    } else if (mode === '2v2') {
+      const enemies = tanks.filter(tk => tk.team === 2);
+      const ally = tanks.find(tk => tk.isAlly);
+      const curHp = enemies.reduce((s, tk) => s + Math.max(0, tk.hp), 0);
+      const maxHp = enemies.reduce((s, tk) => s + tk.maxHp, 0) || 1;
+      const pct = `${Math.max(0, (curHp / maxHp) * 100)}%`;
+      hp2Bar.style.width = pct; hp2Trail.style.width = pct;
+      hp2Text.textContent = `${Math.ceil(curHp)}/${maxHp}`;
+      const enemiesAlive = enemies.filter(tk => tk.hp > 0).length;
+      if (hudChips.p2.special) {
+        hudChips.p2.special.textContent = `ĐỊCH: ${enemiesAlive}/${enemies.length}`;
+        hudChips.p2.special.classList.toggle('ready', enemiesAlive > 0);
+      }
+      if (hudChips.p2.dash) {
+        hudChips.p2.dash.textContent = ally && ally.hp > 0 ? `ĐỒNG ĐỘI: ${Math.ceil(ally.hp)} HP` : 'ĐỒNG ĐỘI: HẠ';
+        hudChips.p2.dash.classList.toggle('ready', !!(ally && ally.hp > 0));
+      }
+      if (hudChips.p2.shield) {
+        hudChips.p2.shield.textContent = '2v2 TEAM';
+        hudChips.p2.shield.classList.add('ready');
+      }
+      p2BuffEl.classList.add('hidden');
     } else if (tanks[1]) {
       const p2 = tanks[1];
       const p2Pct = `${Math.max(0, (p2.hp / p2.maxHp) * 100)}%`;
@@ -1963,11 +2152,29 @@
     ctx.globalAlpha = 0.85; ctx.strokeStyle = t.color; ctx.lineWidth = t.isBoss ? 2.6 : 1.8;
     ctx.beginPath(); ctx.arc(0, 0, t.r + 4, 0, Math.PI * 2); ctx.stroke();
 
-    // Mini overhead HP bar for Survival non-Boss enemies
-    if (mode === 'survival' && t.team === 2 && !t.isBoss) {
+    // Mini overhead HP bar for Survival enemies & 2v2 AI tanks
+    if ((mode === 'survival' && t.team === 2 && !t.isBoss) || (mode === '2v2' && t.id !== 1)) {
       ctx.globalAlpha = 1;
       ctx.fillStyle = 'rgba(0,0,0,0.65)'; ctx.fillRect(-22, -t.r - 14, 44, 5);
-      ctx.fillStyle = '#ef4444'; ctx.fillRect(-22, -t.r - 14, 44 * Math.max(0, t.hp / t.maxHp), 5);
+      ctx.fillStyle = t.team === 1 ? '#10b981' : '#ef4444';
+      ctx.fillRect(-22, -t.r - 14, 44 * Math.max(0, t.hp / t.maxHp), 5);
+      if (t.isAlly) {
+        ctx.font = 'bold 9px sans-serif'; ctx.fillStyle = '#6ee7b7'; ctx.textAlign = 'center';
+        ctx.fillText('ĐỒNG ĐỘI', 0, -t.r - 18);
+      }
+    }
+
+    // Speech-bubble Emote reaction above tank!
+    if (t.emote && t.emoteTimer > 0) {
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, t.emoteTimer * 2);
+      const bob = Math.sin(elapsedTime * 10) * 3;
+      ctx.fillStyle = 'rgba(15, 23, 42, 0.92)';
+      ctx.strokeStyle = t.color; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(0, -t.r - 32 + bob, 18, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.font = '19px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(t.emote, 0, -t.r - 25 + bob);
+      ctx.restore();
     }
     ctx.restore();
   }
@@ -2059,6 +2266,45 @@
       ctx.save(); ctx.translate(tm.x, tm.y); ctx.rotate(tm.angle + Math.PI / 2);
       ctx.globalAlpha = Math.min(0.24, (tm.life / tm.maxLife) * 0.28);
       if (trackImg) { const w = trackImg.width * tm.scale * 0.85, h = trackImg.height * tm.scale * 0.45; ctx.drawImage(trackImg, -w / 2, -h / 2, w, h); }
+      ctx.restore();
+    }
+
+    // Slippery Arctic Ice Patches
+    for (const iz of iceZones) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(103, 232, 249, 0.28)';
+      ctx.strokeStyle = 'rgba(34, 211, 238, 0.72)';
+      ctx.lineWidth = 2.5;
+      ctx.fillRect(iz.x, iz.y, iz.w, iz.h);
+      ctx.strokeRect(iz.x, iz.y, iz.w, iz.h);
+      // Diagonal ice gloss lines
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.42)'; ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(iz.x + 20, iz.y + 55); ctx.lineTo(iz.x + 65, iz.y + 18);
+      ctx.moveTo(iz.x + iz.w - 75, iz.y + iz.h - 20); ctx.lineTo(iz.x + iz.w - 22, iz.y + iz.h - 68);
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(14, 116, 144, 0.85)'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('❄️ BĂNG TRƠN', iz.x + iz.w / 2, iz.y + iz.h / 2 + 4);
+      ctx.restore();
+    }
+
+    // Linked Quantum Warp Portals (Volcano map)
+    for (const pt of portals) {
+      ctx.save();
+      ctx.translate(pt.x, pt.y);
+      ctx.fillStyle = 'rgba(8, 13, 23, 0.75)';
+      ctx.beginPath(); ctx.arc(0, 0, pt.r + 4, 0, Math.PI * 2); ctx.fill();
+      ctx.rotate(elapsedTime * 3.5);
+      ctx.strokeStyle = pt.color; ctx.lineWidth = 3.5; ctx.setLineDash([12, 8]);
+      ctx.beginPath(); ctx.arc(0, 0, pt.r, 0, Math.PI * 2); ctx.stroke();
+      ctx.rotate(-elapsedTime * 6);
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.setLineDash([6, 8]);
+      ctx.beginPath(); ctx.arc(0, 0, pt.r * 0.62, 0, Math.PI * 2); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+      ctx.save();
+      ctx.fillStyle = pt.color; ctx.font = 'bold 10px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('🌀 WARP', pt.x, pt.y + pt.r + 15);
       ctx.restore();
     }
 
@@ -2225,6 +2471,14 @@
       if (lv >= max) { btn.textContent = 'MAX ✓'; btn.disabled = true; }
       else { btn.textContent = `🪙 ${cost}`; btn.disabled = d.coins < cost; }
     }
+
+    const achRow = document.getElementById('ach-strip');
+    if (achRow) {
+      achRow.innerHTML = ACHIEVEMENTS.map(a => {
+        const done = (d.achievements || []).includes(a.id);
+        return `<span style="padding:3px 8px;border-radius:999px;font-size:10.5px;font-weight:700;border:1px solid ${done ? 'rgba(245,158,11,0.75)' : 'rgba(148,163,184,0.2)'};background:${done ? 'rgba(245,158,11,0.16)' : 'rgba(15,23,42,0.5)'};color:${done ? '#fde68a' : '#64748b'};">${a.icon} ${a.name} ${done ? '✓' : `(+${a.reward})`}</span>`;
+      }).join('');
+    }
   }
 
   function syncLobbySummary() {
@@ -2280,12 +2534,20 @@
     if (!cv) return;
     const c = cv.getContext('2d'), mapDef = MAPS[mapId];
     const sx = cv.width / WORLD_W, sy = cv.height / WORLD_H;
-    c.fillStyle = mapDef.biome === 'grass' ? '#3d8b41' : (mapDef.biome === 'sand' ? '#c8ab73' : '#0b1324');
+    const bgMap = { grass: '#3d8b41', sand: '#c8ab73', cyber: '#0b1324', arctic: '#bfdbfe', volcano: '#231418' };
+    c.fillStyle = bgMap[mapDef.biome] || '#0b1324';
     c.fillRect(0, 0, cv.width, cv.height);
-    if (mapDef.biome !== 'cyber') {
+    if (mapDef.biome === 'grass' || mapDef.biome === 'sand') {
       c.fillStyle = mapDef.biome === 'grass' ? '#64748b' : '#b8945b';
       c.fillRect(0, cv.height * 0.44, cv.width, cv.height * 0.12);
       c.fillRect(cv.width * 0.46, 0, cv.width * 0.08, cv.height);
+    } else if (mapDef.biome === 'arctic' && mapDef.iceZones) {
+      c.fillStyle = 'rgba(34,211,238,0.55)';
+      for (const iz of mapDef.iceZones) c.fillRect(iz.x * sx, iz.y * sy, iz.w * sx, iz.h * sy);
+    } else if (mapDef.biome === 'volcano' && mapDef.portals) {
+      for (const pt of mapDef.portals) {
+        c.fillStyle = pt.color; c.beginPath(); c.arc(pt.x * sx, pt.y * sy, 5, 0, Math.PI * 2); c.fill();
+      }
     } else {
       c.strokeStyle = 'rgba(245,158,11,0.45)'; c.lineWidth = 1.5;
       c.beginPath(); c.arc(cv.width / 2, cv.height / 2, 20, 0, Math.PI * 2); c.stroke();
@@ -2306,7 +2568,8 @@
     for (const id of Object.keys(MAPS)) drawMapThumb(document.getElementById(`thumb-${id}`), id);
     syncLobbySummary();
     if (tanks.length >= 1) drawTankIconCanvas(document.getElementById('hud-p1-icon'), tanks[0].classId, 1);
-    if (tanks.length >= 2 && mode !== 'survival') drawTankIconCanvas(document.getElementById('hud-p2-icon'), tanks[1].classId, 2);
+    const enemyIconTank = mode === '2v2' ? tanks[2] : tanks[1];
+    if (enemyIconTank && mode !== 'survival') drawTankIconCanvas(document.getElementById('hud-p2-icon'), enemyIconTank.classId, 2);
   }
 
   function loop(ts) {
@@ -2362,6 +2625,11 @@
       else if (phase === 'paused') resumeGame();
       else if (phase === 'menu') switchMenuScreen('lobby');
       return;
+    }
+    if (phase === 'playing' && !e.repeat && ['Digit1','Digit2','Digit3','Digit4'].includes(e.code)) {
+      const idx = Number(e.code.replace('Digit', '')) - 1;
+      const myT = isNetClient() && tanks[1] ? tanks[1] : tanks[0];
+      if (EMOTES[idx]) triggerTankEmote(myT, EMOTES[idx]);
     }
     if ((e.code === 'Enter' || e.code === 'Space') && !e.repeat) {
       if (phase === 'menu' && document.getElementById('screen-lobby').classList.contains('active')) startNewMatch();
@@ -2677,6 +2945,15 @@
     syncLobbySummary();
   });
   document.getElementById('btn-bt-disconnect').addEventListener('click', () => Net.disconnect());
+
+  const btnEmote = document.getElementById('btn-emote');
+  if (btnEmote) {
+    btnEmote.addEventListener('click', () => {
+      const myT = isNetClient() && tanks[1] ? tanks[1] : tanks[0];
+      triggerTankEmote(myT, EMOTES[emoteCycleIdx % EMOTES.length]);
+      emoteCycleIdx++;
+    });
+  }
 
   document.getElementById('btn-start').addEventListener('click', startNewMatch);
   document.getElementById('btn-rematch').addEventListener('click', startNewMatch);

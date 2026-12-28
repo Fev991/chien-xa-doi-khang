@@ -75,7 +75,16 @@
       this.wireUI();
 
       // 3. Silent background auto-update check 1.5s after app opens (like Facebook!)
+      this._lastAutoCheckAt = Date.now();
       setTimeout(() => this.checkForUpdates(true), 1500);
+
+      // 4. Also auto-check silently when user returns to app from background (every 5 min)
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && Date.now() - this._lastAutoCheckAt > 300000) {
+          this._lastAutoCheckAt = Date.now();
+          this.checkForUpdates(true);
+        }
+      });
     },
 
     syncUI() {
