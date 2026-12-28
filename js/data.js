@@ -102,24 +102,24 @@
     }
   };
 
-  // Giant Boss Tank Template (for Survival Wave 3 & 5)
+  // Giant Boss Tank Template (for Survival Wave 3 & 5 + Endless Boss waves)
   const BOSS_TEMPLATE = {
     id: 'boss', name: 'DREADNOUGHT BOSS', r: 42,
-    speed: 148, fireCd: 1.18, specialCd: 5.4, dashCd: 7.5, shieldCd: 10.5,
-    dmg: 12, specialDmg: 14, specialSplash: 52, specialType: 'boss_fan',
-    bulletSpeed: 520, specialSpeed: 560,
+    speed: 162, fireCd: 1.00, specialCd: 4.7, dashCd: 6.2, shieldCd: 9.2,
+    dmg: 14, specialDmg: 17, specialSplash: 60, specialType: 'boss_fan',
+    bulletSpeed: 570, specialSpeed: 625,
     bodyScale: 0.56, barrelScale: 0.54,
     body: 'hull_boss', barrel: 'gun_boss', bullet: 'shell_grenade',
     color: '#ef4444', dark: '#7f1d1d'
   };
 
-  // Survival Waves (1P vs Waves & Bosses)
+  // Survival Waves (1P vs 5 Waves & 2 Bosses — balanced sweet spot!)
   const SURVIVAL_WAVES = [
-    { wave: 1, title: 'ĐỢT 1 · TRINH SÁT',    enemies: [{ cls: 'striker', hpMult: 0.60, dmgMult: 0.50 }] },
-    { wave: 2, title: 'ĐỢT 2 · GỌNG KÌM',     enemies: [{ cls: 'vanguard', hpMult: 0.56, dmgMult: 0.50 }, { cls: 'striker', hpMult: 0.52, dmgMult: 0.48 }] },
-    { wave: 3, title: '⚠️ ĐỢT 3 · BOSS HẠNG NẶNG', boss: { hp: 225, dmgMult: 0.72, name: 'IRON DREADNOUGHT' }, enemies: [] },
-    { wave: 4, title: 'ĐỢT 4 · BIỆT ĐỘI TINH NHUỆ', enemies: [{ cls: 'ricochet', hpMult: 0.65, dmgMult: 0.58 }, { cls: 'titan', hpMult: 0.62, dmgMult: 0.58 }] },
-    { wave: 5, title: '☠️ ĐỢT 5 · SIÊU BOSS TỐI THƯỢNG', boss: { hp: 315, dmgMult: 0.82, name: 'OMEGA TITAN' }, enemies: [{ cls: 'striker', hpMult: 0.48, dmgMult: 0.45 }] }
+    { wave: 1, title: 'ĐỢT 1 · TRINH SÁT',    enemies: [{ cls: 'striker', hpMult: 0.65, dmgMult: 0.56 }] },
+    { wave: 2, title: 'ĐỢT 2 · GỌNG KÌM',     enemies: [{ cls: 'vanguard', hpMult: 0.62, dmgMult: 0.56 }, { cls: 'striker', hpMult: 0.58, dmgMult: 0.54 }] },
+    { wave: 3, title: '⚠️ ĐỢT 3 · BOSS HẠNG NẶNG', boss: { hp: 270, dmgMult: 0.78, name: 'IRON DREADNOUGHT' }, enemies: [] },
+    { wave: 4, title: 'ĐỢT 4 · BIỆT ĐỘI TINH NHUỆ', enemies: [{ cls: 'ricochet', hpMult: 0.72, dmgMult: 0.65 }, { cls: 'titan', hpMult: 0.70, dmgMult: 0.65 }] },
+    { wave: 5, title: '☠️ ĐỢT 5 · SIÊU BOSS TỐI THƯỢNG', boss: { hp: 380, dmgMult: 0.90, name: 'OMEGA TITAN' }, enemies: [{ cls: 'striker', hpMult: 0.58, dmgMult: 0.54 }] }
   ];
 
   // Fair & Balanced AI Presets
@@ -327,6 +327,7 @@
     streak: 0,
     bestStreak: 0,
     bestWave: 0,
+    bestEndlessWave: 0,
     cratesCollected: 0,
     unlockedTanks: ['vanguard', 'striker', 'titan'],
     ownedSkins: ['default'],
@@ -336,7 +337,8 @@
     prefs: {
       tankP1: 'vanguard',
       tankP2: 'titan',
-      mapId: 'grassland',
+      mapId: 'random',
+      autoRandomMap: true,
       aiDiff: 'normal',
       matchFormat: 3,
       aimMode: 'smart',

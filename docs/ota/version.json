@@ -1,9 +1,9 @@
 {
-  "version": "1.4.2",
-  "build": 8,
+  "version": "1.5.0",
+  "build": 9,
   "minApkVersion": 1,
   "bundleUrl": "bundle.zip",
-  "bundleSizeKB": 1344,
-  "notes": "Cân bằng lại chế độ Sinh Tồn · Đánh Boss dễ thở hơn: giảm máu/tốc đạn Boss, rộng khe né đạn 5 tia, hồi +55%/+75% HP qua đợt và thả sẵn hộp máu khi gặp Boss",
-  "updatedAt": "2026-12-28T11:41:48.815Z"
+  "bundleSizeKB": 1345.9,
+  "notes": "Chế độ Vô Tận (Endless), Bản đồ Ngẫu Nhiên & tự đổi map (AI/Boss), cân bằng lại độ khó Boss vừa tay & sửa triệt để lỗi rung màn hình sau khi thắng",
+  "updatedAt": "2026-12-28T13:52:13.217Z"
 }

@@ -277,16 +277,17 @@
   .wallet-pill.bt-live { background: rgba(56, 189, 248, 0.16); border-color: rgba(56, 189, 248, 0.55); color: #bae6fd; cursor: pointer; }
 
   /* Quick Mode Tabs right on Lobby */
-  .mode-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-bottom: 14px; }
+  .mode-tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin-bottom: 14px; }
   .mode-tab {
-    padding: 9px 10px; border-radius: 10px;
+    padding: 8px 6px; border-radius: 10px;
     border: 1.5px solid var(--border); background: var(--surface-2);
-    color: var(--text-dim); font-size: 12.5px; font-weight: 800;
+    color: var(--text-dim); font-size: 12px; font-weight: 800;
     cursor: pointer; transition: 0.15s; text-align: center;
   }
   .mode-tab:hover { color: var(--text); }
   .mode-tab.selected { border-color: var(--p1); background: rgba(56,189,248,0.16); color: #fff; }
   .mode-tab.surv.selected { border-color: var(--danger); background: rgba(239,68,68,0.18); color: #fecaca; }
+  .mode-tab.endless.selected { border-color: #a855f7; background: rgba(168,85,247,0.2); color: #f3e8ff; }
   .mode-tab small { display: block; font-size: 10px; font-weight: 600; color: var(--text-dim); margin-top: 1px; }
   .mode-tab.selected small { color: rgba(255,255,255,0.8); }
 
@@ -593,6 +594,7 @@
   @media (max-width: 820px) {
     .tank-grid { grid-template-columns: repeat(2, 1fr); }
     .upgrades-grid, .map-grid, .settings-grid { grid-template-columns: 1fr; }
+    .mode-tabs { grid-template-columns: repeat(2, 1fr); }
     .lobby-nav { grid-template-columns: repeat(2, 1fr); }
     .lobby-nav .cta-btn { grid-column: 1 / -1; }
     #hud { padding: 4px 6px; gap: 5px; }
@@ -730,7 +732,8 @@
         <div class="mode-tabs">
           <button class="mode-tab selected" data-mode="ai">🤖 1P vs AI<small id="tab-ai-sub">AI Thường · Bo3</small></button>
           <button class="mode-tab" data-mode="2v2">🤝 2v2 Đồng Đội<small>Bạn + AI vs 2 AI</small></button>
-          <button class="mode-tab surv" data-mode="survival">☠️ Sinh Tồn · Boss<small id="tab-surv-sub">5 Đợt + 2 Boss</small></button>
+          <button class="mode-tab surv" data-mode="survival">☠️ Đánh Boss<small id="tab-surv-sub">5 Đợt + 2 Boss</small></button>
+          <button class="mode-tab endless" data-mode="endless">♾️ Vô Tận<small id="tab-endless-sub">Sóng ∞ · Boss</small></button>
           <button class="mode-tab" data-mode="pvp">🌐 1v1 PvP / BT<small id="tab-pvp-sub">2 người / 2 máy</small></button>
         </div>
         <div id="pvp-quick-tip" style="display:none;margin:-6px 0 12px 0;padding:7px 11px;border-radius:8px;background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.3);font-size:11.5px;color:#bae6fd;text-align:left;">
@@ -880,15 +883,23 @@
           <div class="sub-header-left">
             <button class="back-btn" data-goto="lobby">← Sảnh chính</button>
             <div>
-              <h2 class="sub-title">CHỌN CHIẾN TRƯỜNG (5 BẢN ĐỒ)</h2>
-              <div class="sub-desc">Mỗi bản đồ có địa hình & cơ chế riêng (Băng trơn, Cổng Dịch Chuyển, Hòm Quà)</div>
+              <h2 class="sub-title">CHỌN CHIẾN TRƯỜNG (5 BẢN ĐỒ + RANDOM)</h2>
+              <div class="sub-desc">Bật Tự Đổi Map để tự động đổi bản đồ ngẫu nhiên mỗi trận / mỗi đợt AI & Boss!</div>
             </div>
           </div>
-          <button class="cta-btn" style="padding:8px 16px;font-size:12.5px;" data-goto="lobby">Xong ✓</button>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <button id="btn-auto-rand-map" class="toggle-chip on" style="padding:6px 10px;font-size:11px;gap:6px;"><span>🎲 Tự đổi map (AI/Boss):</span><b id="auto-rand-map-val">BẬT</b></button>
+            <button class="cta-btn" style="padding:8px 16px;font-size:12.5px;" data-goto="lobby">Xong ✓</button>
+          </div>
         </div>
 
         <div class="map-grid" id="map-selector">
-          <div class="map-card selected" data-map="grassland">
+          <div class="map-card selected" data-map="random">
+            <canvas class="map-thumb" id="thumb-random" width="220" height="124"></canvas>
+            <div class="map-name">🎲 Bản Đồ Ngẫu Nhiên</div>
+            <div class="map-desc">Tự chọn ngẫu nhiên 1 trong 5 chiến trường ở mỗi ván đấu & mỗi đợt Boss/Vô Tận!</div>
+          </div>
+          <div class="map-card" data-map="grassland">
             <canvas class="map-thumb" id="thumb-grassland" width="220" height="124"></canvas>
             <div class="map-name">🌿 Thảo Nguyên Chiến Trận</div>
             <div class="map-desc">3 làn chuẩn rộng rãi, bụi cây ẩn nấp hai cánh & 4 thùng xăng đỏ nổ lan.</div>

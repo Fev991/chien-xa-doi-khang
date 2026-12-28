@@ -84,7 +84,10 @@
   const lobbyBtBadge = document.getElementById('lobby-bt-badge');
   const tabAiSub = document.getElementById('tab-ai-sub');
   const tabSurvSub = document.getElementById('tab-surv-sub');
+  const tabEndlessSub = document.getElementById('tab-endless-sub');
   const tabPvpSub = document.getElementById('tab-pvp-sub');
+  const btnAutoRandMap = document.getElementById('btn-auto-rand-map');
+  const autoRandMapVal = document.getElementById('auto-rand-map-val');
   const navSubTankEl = document.getElementById('nav-sub-tank');
   const navSubMapEl = document.getElementById('nav-sub-map');
   const navSubModeEl = document.getElementById('nav-sub-mode');
@@ -127,7 +130,53 @@
   let mode = 'ai';          // 'ai' | 'survival' | 'pvp'
   let aiDiff = AI_PRESETS[savedPrefs.aiDiff] ? savedPrefs.aiDiff : 'normal';
   let matchFormat = savedPrefs.matchFormat === 1 ? 1 : 3;
-  let selectedMapId = MAPS[savedPrefs.mapId] ? savedPrefs.mapId : 'grassland';
+  let selectedMapId = (savedPrefs.mapId === 'random' || MAPS[savedPrefs.mapId]) ? savedPrefs.mapId : 'random';
+  let autoRandomMap = savedPrefs.autoRandomMap !== false;
+  const MAP_IDS = Object.keys(MAPS);
+  let activeMapId = MAPS[selectedMapId] ? selectedMapId : MAP_IDS[Math.floor(Math.random() * MAP_IDS.length)];
+
+  function isWaveMode() { return mode === 'survival' || mode === 'endless'; }
+
+  function rollActiveMap() {
+    if (isNetClient()) return MAPS[activeMapId] || MAPS.grassland;
+    const shouldRandom = selectedMapId === 'random' || (autoRandomMap && (mode === 'ai' || mode === '2v2' || isWaveMode()));
+    if (shouldRandom) {
+      const pool = MAP_IDS.filter(id => id !== activeMapId);
+      activeMapId = pool[Math.floor(Math.random() * pool.length)] || MAP_IDS[0];
+    } else {
+      activeMapId = MAPS[selectedMapId] ? selectedMapId : MAP_IDS[0];
+    }
+    return MAPS[activeMapId];
+  }
+
+  function getWaveDef(waveIdx) {
+    if (mode === 'survival') return SURVIVAL_WAVES[waveIdx - 1] || SURVIVAL_WAVES[SURVIVAL_WAVES.length - 1];
+    // Endless mode: progressive infinite waves, Boss every 3rd wave!
+    const hpScale = 0.62 + (waveIdx - 1) * 0.11;
+    const dmgScale = 0.56 + (waveIdx - 1) * 0.06;
+    const clsPool = ['striker', 'vanguard', 'titan', 'ricochet'];
+    if (waveIdx % 3 === 0) {
+      const bossNames = ['IRON DREADNOUGHT', 'CRIMSON OVERLORD', 'OMEGA TITAN', 'CYBER LEVIATHAN', 'APOCALYPSE PRIME'];
+      const bName = bossNames[Math.floor((waveIdx / 3 - 1)) % bossNames.length] + (waveIdx > 15 ? ` MK-${Math.floor(waveIdx / 3)}` : '');
+      const escortCount = waveIdx >= 9 ? 2 : (waveIdx >= 6 ? 1 : 0);
+      const enemies = [];
+      for (let i = 0; i < escortCount; i++) {
+        enemies.push({ cls: clsPool[(waveIdx + i) % clsPool.length], hpMult: Math.min(1.1, 0.52 + waveIdx * 0.04), dmgMult: Math.min(0.95, 0.48 + waveIdx * 0.03) });
+      }
+      return {
+        wave: waveIdx,
+        title: `☠️ VÔ TẬN ĐỢT ${waveIdx} · BOSS ${bName}`,
+        boss: { hp: Math.round(230 + waveIdx * 42), dmgMult: Math.min(1.45, 0.74 + waveIdx * 0.038), name: bName },
+        enemies
+      };
+    }
+    const count = Math.min(4, 1 + Math.floor((waveIdx + 1) / 2));
+    const enemies = [];
+    for (let i = 0; i < count; i++) {
+      enemies.push({ cls: clsPool[(waveIdx + i * 2) % clsPool.length], hpMult: Math.min(1.65, hpScale), dmgMult: Math.min(1.25, dmgScale) });
+    }
+    return { wave: waveIdx, title: `♾️ VÔ TẬN · ĐỢT ${waveIdx} (${count} ĐỊCH)`, enemies };
+  }
   let selectedTankP1 = (TANK_CLASSES[savedPrefs.tankP1] && SaveManager.isUnlocked(savedPrefs.tankP1)) ? savedPrefs.tankP1 : 'vanguard';
   let selectedTankP2 = (TANK_CLASSES[savedPrefs.tankP2] && SaveManager.isUnlocked(savedPrefs.tankP2)) ? savedPrefs.tankP2 : 'titan';
   let hangarEditingPlayer = 1;
@@ -451,7 +500,7 @@
   }
 
   function buildArena() {
-    const mapDef = MAPS[selectedMapId] || MAPS.grassland;
+    const mapDef = MAPS[activeMapId] || MAPS.grassland;
     walls = mapDef.walls.map(w => ({ ...w }));
     barricades = mapDef.barricades.map(b => ({ ...b, maxHp: b.hp }));
     explosiveBarrels = mapDef.explosiveBarrels.map(eb => ({ ...eb, hp: 20 }));
@@ -576,24 +625,25 @@
   }
 
   function spawnSurvivalWave(waveIdx) {
-    const wDef = SURVIVAL_WAVES[waveIdx - 1] || SURVIVAL_WAVES[SURVIVAL_WAVES.length - 1];
-    const mapDef = MAPS[selectedMapId] || MAPS.grassland;
+    const wDef = getWaveDef(waveIdx);
+    const mapDef = rollActiveMap();
     const sp = mapDef.spawns;
     let nextId = 2;
 
-    // Keep P1 alive between waves (heal +55% on normal wave clear, +75% before Boss wave!)
+    // Build/refresh arena for each wave (supports auto random map rotation across waves!)
     if (waveIdx === 1 || tanks.length === 0) {
       buildArena();
       tanks = [createTank(1, 1, sp[0].x, sp[0].y, sp[0].a, selectedTankP1, false)];
     } else {
       const p1 = tanks[0];
-      const healPct = wDef.boss ? 0.75 : 0.55;
+      const healPct = wDef.boss ? 0.58 : 0.42;
       const heal = Math.round(p1.maxHp * healPct);
       p1.hp = Math.min(p1.maxHp, p1.hp + heal);
       p1.fireCd = 0; p1.specialCd = 0; p1.dashCd = 0; p1.shieldCd = 0;
+      p1.x = sp[0].x; p1.y = sp[0].y; p1.vx = 0; p1.vy = 0; p1.angle = sp[0].a; p1.turretAngle = sp[0].a;
+      buildArena();
       tanks = [p1];
-      bullets = [];
-      spawnFloatingText(p1.x, p1.y - 40, `+${heal} HP ĐỢT MỚI`, '#34d399', 1.15);
+      spawnFloatingText(p1.x, p1.y - 40, `+${heal} HP · ${mapDef.name.toUpperCase()}`, '#34d399', 1.15);
     }
 
     let spIdx = 1;
@@ -622,13 +672,15 @@
   }
 
   function resetRound() {
-    if (mode === 'survival') {
+    shakeMag = 0;
+    hitstopTimer = 0;
+    if (isWaveMode()) {
       spawnSurvivalWave(survivalWave);
       return;
     }
 
+    const mapDef = rollActiveMap();
     buildArena();
-    const mapDef = MAPS[selectedMapId] || MAPS.grassland;
     const sp = mapDef.spawns;
 
     if (mode === '2v2') {
@@ -696,7 +748,8 @@
     hudEl.classList.remove('hidden');
 
     if (isNetHost()) {
-      Net.emitMatchStart({ map: selectedMapId, fmt: matchFormat, p1Tank: selectedTankP1, p2Tank: selectedTankP2, round: 1 });
+      rollActiveMap();
+      Net.emitMatchStart({ map: activeMapId, fmt: matchFormat, p1Tank: selectedTankP1, p2Tank: selectedTankP2, round: 1 });
     }
     startRound();
   }
@@ -707,15 +760,18 @@
     phase = 'countdown';
     countdownTimer = 2.4;
     countdownEl.classList.remove('hidden');
-    countdownSub.textContent = mode === 'survival'
-      ? SURVIVAL_WAVES[survivalWave - 1].title
-      : (matchFormat > 1 ? `${MAPS[selectedMapId].fullName.toUpperCase()} · VÁN ${roundNum}` : MAPS[selectedMapId].fullName.toUpperCase());
+    const curMap = MAPS[activeMapId] || MAPS.grassland;
+    countdownSub.textContent = isWaveMode()
+      ? `${getWaveDef(survivalWave).title} · ${curMap.name.toUpperCase()}`
+      : (matchFormat > 1 ? `${curMap.fullName.toUpperCase()} · VÁN ${roundNum}` : curMap.fullName.toUpperCase());
     countdownMain.textContent = '3';
     SoundFX.playTone(440, 440, 0.1, 'sine', 0.08);
   }
 
   function openMenu(screenName = 'lobby') {
     clearCountdownTimeout();
+    shakeMag = 0;
+    hitstopTimer = 0;
     phase = 'menu';
     pauseOverlay.classList.add('hidden');
     overOverlay.classList.add('hidden');
@@ -1048,7 +1104,7 @@
       if (t.specialType === 'fan3') {
         for (const off of [-0.16, 0, 0.16]) spawnSingleProjectile(t, baseAngle + off, true, t.specialDmg, t.specialSplash, buffId === 'pierce', t.specialBounces);
       } else if (t.specialType === 'boss_fan') {
-        for (const off of [-0.42, -0.21, 0, 0.21, 0.42]) spawnSingleProjectile(t, baseAngle + off, true, t.specialDmg, t.specialSplash, false, 0);
+        for (const off of [-0.38, -0.19, 0, 0.19, 0.38]) spawnSingleProjectile(t, baseAngle + off, true, t.specialDmg, t.specialSplash, false, 0);
       } else if (t.specialType === 'ricochet_burst') {
         for (const off of [-0.09, 0.09]) spawnSingleProjectile(t, baseAngle + off, true, t.specialDmg, t.specialSplash, buffId === 'pierce', t.specialBounces);
       } else {
@@ -1091,7 +1147,7 @@
 
   // ================= BFS AI CONTROLLER (MULTI-ENEMY & BOSS READY) =================
   function getAIInput(ai, target, dt) {
-    const preset = mode === 'survival' ? AI_PRESETS.normal : AI_PRESETS[aiDiff];
+    const preset = isWaveMode() ? AI_PRESETS.normal : AI_PRESETS[aiDiff];
     const br = ai.brain;
     br.strafeTimer -= dt;
     br.repathTimer -= dt;
@@ -1314,20 +1370,32 @@
 
   function endMatch(lastWinnerId, survivalCleared = false) {
     phase = 'over';
+    shakeMag = 0;
+    hitstopTimer = 0;
     gameOverLockout = 0.7;
 
     const crateBonus = Math.min(3, stats.crates) * 2;
     let earnedCoins = 3;
     let p1Won = false;
+    const curMapName = (MAPS[activeMapId] || MAPS.grassland).fullName;
 
-    if (mode === 'survival') {
+    if (isWaveMode()) {
       p1Won = survivalCleared;
-      earnedCoins = survivalKills * 4 + (survivalWave - 1) * 10 + (survivalCleared ? 55 : 0) + crateBonus;
-      if (survivalWave > SaveManager.data.bestWave) SaveManager.data.bestWave = survivalWave;
-      overBadge.textContent = survivalCleared ? 'TOÀN THẮNG SINH TỒN' : `DỪNG CHÂN ĐỢT ${survivalWave}`;
-      overBadge.className = survivalCleared ? 'over-badge' : 'over-badge lose';
-      winnerTitle.textContent = survivalCleared ? 'HẠ GỤC TOÀN BỘ BOSS!' : 'CHIẾN XA ĐÃ HY SINH!';
-      winnerSub.textContent = `Tiêu diệt ${survivalKills} địch · Đạt Đợt ${survivalWave}/5 tại ${MAPS[selectedMapId].fullName}`;
+      if (mode === 'endless') {
+        earnedCoins = survivalKills * 3 + (survivalWave - 1) * 8 + crateBonus;
+        if (survivalWave > (SaveManager.data.bestEndlessWave || 0)) SaveManager.data.bestEndlessWave = survivalWave;
+        overBadge.textContent = `♾️ VÔ TẬN · ĐỢT ${survivalWave}`;
+        overBadge.className = survivalWave >= 5 ? 'over-badge' : 'over-badge lose';
+        winnerTitle.textContent = `DỪNG CHÂN TẠI ĐỢT ${survivalWave}!`;
+        winnerSub.textContent = `Tiêu diệt ${survivalKills} chiến xa · Kỷ lục Vô Tận: Đợt ${SaveManager.data.bestEndlessWave}`;
+      } else {
+        earnedCoins = survivalKills * 4 + (survivalWave - 1) * 10 + (survivalCleared ? 55 : 0) + crateBonus;
+        if (survivalWave > SaveManager.data.bestWave) SaveManager.data.bestWave = survivalWave;
+        overBadge.textContent = survivalCleared ? 'TOÀN THẮNG SINH TỒN' : `DỪNG CHÂN ĐỢT ${survivalWave}`;
+        overBadge.className = survivalCleared ? 'over-badge' : 'over-badge lose';
+        winnerTitle.textContent = survivalCleared ? 'HẠ GỤC TOÀN BỘ BOSS!' : 'CHIẾN XA ĐÃ HY SINH!';
+        winnerSub.textContent = `Tiêu diệt ${survivalKills} địch · Đạt Đợt ${survivalWave}/5 tại ${curMapName}`;
+      }
     } else {
       const p2Lbl = mode === 'ai' ? AI_PRESETS[aiDiff].label.toUpperCase() : 'P2';
       p1Won = scores.p1 > scores.p2 || (scores.p1 === scores.p2 && lastWinnerId === 1);
@@ -1354,7 +1422,7 @@
       if (isDraw) { overBadge.textContent = 'HÒA'; overBadge.className = 'over-badge'; winnerTitle.textContent = 'TRẬN ĐẤU HÒA!'; }
       else if (p1Won) { overBadge.textContent = 'VICTORY'; overBadge.className = 'over-badge'; winnerTitle.textContent = 'P1 CHIẾN THẮNG!'; }
       else { overBadge.textContent = mode === 'ai' ? 'DEFEAT' : 'P2 VICTORY'; overBadge.className = 'over-badge lose'; winnerTitle.textContent = `${p2Lbl} CHIẾN THẮNG!`; }
-      winnerSub.textContent = matchFormat > 1 ? `Tỉ số ${scores.p1} - ${scores.p2} tại ${MAPS[selectedMapId].fullName}` : `Kết thúc tại ${MAPS[selectedMapId].fullName}`;
+      winnerSub.textContent = matchFormat > 1 ? `Tỉ số ${scores.p1} - ${scores.p2} tại ${curMapName}` : `Kết thúc tại ${curMapName}`;
     }
 
     SaveManager.addCoins(earnedCoins);
@@ -1465,7 +1533,8 @@
   // Register NetBridge callbacks for Client
   Net.onStartMatch = cfg => {
     mode = 'pvp';
-    selectedMapId = cfg.map || 'grassland';
+    activeMapId = MAPS[cfg.map] ? cfg.map : 'grassland';
+    selectedMapId = activeMapId;
     matchFormat = cfg.fmt || 3;
     selectedTankP1 = cfg.p1Tank || 'vanguard';
     selectedTankP2 = cfg.p2Tank || 'titan';
@@ -1518,6 +1587,7 @@
   function update(dt) {
     elapsedTime += dt;
     if (gameOverLockout > 0) gameOverLockout = Math.max(0, gameOverLockout - dt);
+    if (shakeMag > 0) shakeMag = Math.max(0, shakeMag - dt * (phase === 'playing' ? 28 : 60));
 
     // Client mode: rely on Host's authoritative 20Hz snapshot stream!
     if (isNetClient() && (phase === 'playing' || phase === 'countdown' || phase === 'round_pause')) {
@@ -1546,8 +1616,8 @@
       roundPauseTimer -= dt;
       updateEffects(dt);
       if (roundPauseTimer <= 0) {
-        if (mode === 'survival') { survivalWave++; startRound(); }
-        else { roundNum++; if (isNetHost()) Net.emitMatchStart({ map: selectedMapId, fmt: matchFormat, p1Tank: selectedTankP1, p2Tank: selectedTankP2, round: roundNum }); startRound(); }
+        if (isWaveMode()) { survivalWave++; startRound(); }
+        else { roundNum++; if (isNetHost()) { rollActiveMap(); Net.emitMatchStart({ map: activeMapId, fmt: matchFormat, p1Tank: selectedTankP1, p2Tank: selectedTankP2, round: roundNum }); } startRound(); }
       }
       return;
     }
@@ -1876,8 +1946,8 @@
 
     if (bullets.length > 0) bullets = bullets.filter(b => !b.dead);
 
-    // Handle enemy deaths in Survival mode
-    if (mode === 'survival') {
+    // Handle enemy deaths in Survival / Endless wave modes
+    if (isWaveMode()) {
       for (let i = tanks.length - 1; i >= 1; i--) {
         if (tanks[i].hp <= 0) {
           const dead = tanks[i];
@@ -1887,6 +1957,7 @@
           SoundFX.explosion(true);
           survivalKills++;
           tanks.splice(i, 1);
+          if (dead.isBoss) { showCombatBanner(`☠️ ĐÃ HẠ GỤC ${dead.className}!`, '#10b981'); tryUnlockAchievement('boss_slayer'); }
         }
       }
       updateEffects(dt);
@@ -1898,13 +1969,13 @@
         return;
       }
       if (tanks.length === 1) {
-        if (survivalWave >= SURVIVAL_WAVES.length) {
+        if (mode === 'survival' && survivalWave >= SURVIVAL_WAVES.length) {
           endMatch(1, true);
         } else {
           phase = 'round_pause';
           roundPauseTimer = 2.2;
           countdownEl.classList.remove('hidden');
-          countdownSub.textContent = `HOÀN THÀNH ĐỢT ${survivalWave}!`;
+          countdownSub.textContent = mode === 'endless' ? `♾️ VƯỢT QUA ĐỢT ${survivalWave}!` : `HOÀN THÀNH ĐỢT ${survivalWave}!`;
           countdownMain.textContent = `ĐỢT ${survivalWave + 1}`;
           SoundFX.playTone(540, 820, 0.3, 'triangle', 0.11);
         }
@@ -1966,10 +2037,10 @@
 
   // ================= HUD UPDATES =================
   function updateScoreHUD() {
-    if (mode === 'survival') {
+    if (isWaveMode()) {
       scoreP1El.textContent = `☠️ ${survivalKills}`;
-      scoreP2El.textContent = `ĐỢT ${survivalWave}/5`;
-      scoreModeEl.textContent = 'SINH TỒN';
+      scoreP2El.textContent = mode === 'endless' ? `ĐỢT ${survivalWave} · ∞` : `ĐỢT ${survivalWave}/5`;
+      scoreModeEl.textContent = mode === 'endless' ? '♾️ VÔ TẬN' : 'ĐÁNH BOSS';
       pipsP1El.innerHTML = ''; pipsP2El.innerHTML = '';
       return;
     }
@@ -2017,7 +2088,7 @@
     updateSkillChip(hudChips.p1.shield, 'R·KHIÊN', p1.shieldCd, p1.baseShieldCd);
     updateBuffBadge(p1BuffEl, p1);
 
-    if (mode === 'survival') {
+    if (isWaveMode()) {
       const boss = tanks.find(tk => tk.isBoss && tk.hp > 0);
       if (boss) {
         bossBarWrap.classList.remove('hidden');
@@ -2214,8 +2285,8 @@
     ctx.globalAlpha = 0.85; ctx.strokeStyle = t.color; ctx.lineWidth = t.isBoss ? 2.6 : 1.8;
     ctx.beginPath(); ctx.arc(0, 0, t.r + 4, 0, Math.PI * 2); ctx.stroke();
 
-    // Mini overhead HP bar for Survival enemies & 2v2 AI tanks
-    if ((mode === 'survival' && t.team === 2 && !t.isBoss) || (mode === '2v2' && t.id !== 1)) {
+    // Mini overhead HP bar for Survival/Endless enemies & 2v2 AI tanks
+    if ((isWaveMode() && t.team === 2 && !t.isBoss) || (mode === '2v2' && t.id !== 1)) {
       ctx.globalAlpha = 1;
       ctx.fillStyle = 'rgba(0,0,0,0.65)'; ctx.fillRect(-22, -t.r - 14, 44, 5);
       ctx.fillStyle = t.team === 1 ? '#10b981' : '#ef4444';
@@ -2531,6 +2602,7 @@
     if (skinsCoinsEl) skinsCoinsEl.textContent = `🪙 ${d.coins} Xu`;
     lobbyStreakEl.textContent = `🔥 Chuỗi thắng: ${d.streak}`;
     tabSurvSub.textContent = d.bestWave > 0 ? `Kỷ lục: Đợt ${d.bestWave}/5` : '5 Đợt + 2 Boss';
+    if (tabEndlessSub) tabEndlessSub.textContent = (d.bestEndlessWave || 0) > 0 ? `Kỷ lục: Đợt ${d.bestEndlessWave}` : 'Sóng ∞ · Boss';
     renderSkinShopUI();
 
     // Ricochet unlock status
@@ -2599,14 +2671,18 @@
   function syncLobbySummary() {
     const cls = TANK_CLASSES[selectedTankP1];
     const eqSkin = SaveManager.getEquippedSkin();
-    const mapDef = MAPS[selectedMapId];
+    const mapLabel = selectedMapId === 'random' ? '🎲 Ngẫu Nhiên' : (autoRandomMap ? `🎲 Auto (${MAPS[selectedMapId].name})` : MAPS[selectedMapId].name);
     const fmtLbl = matchFormat > 1 ? `Bo${matchFormat}` : '1 Ván';
     tabAiSub.textContent = `${AI_PRESETS[aiDiff].label} · ${fmtLbl}`;
     tabPvpSub.textContent = Net.connected ? `BT: ${Net.role.toUpperCase()} (${Net.rttMs}ms)` : `${TANK_CLASSES[selectedTankP1].name} vs ${TANK_CLASSES[selectedTankP2].name}`;
 
     navSubTankEl.textContent = mode === 'pvp' ? `${cls.name} / ${TANK_CLASSES[selectedTankP2].name}` : cls.name;
     if (navSubSkinEl) navSubSkinEl.textContent = `${eqSkin.name} · ${(SaveManager.data.ownedSkins || []).length}/${TANK_SKINS.length}`;
-    navSubMapEl.textContent = mapDef.name;
+    navSubMapEl.textContent = mapLabel;
+    if (btnAutoRandMap && autoRandMapVal) {
+      btnAutoRandMap.classList.toggle('on', autoRandomMap || selectedMapId === 'random');
+      autoRandMapVal.textContent = (autoRandomMap || selectedMapId === 'random') ? 'BẬT' : 'TẮT';
+    }
     navSubModeEl.textContent = Net.connected ? `BT ${Net.role.toUpperCase()}` : AI_PRESETS[aiDiff].label;
 
     lobbyTankRole.textContent = eqSkin.id !== 'default' ? `CHIẾN XA P1 · SKIN ${eqSkin.name.toUpperCase()}` : `CHIẾN XA P1 · ${cls.role.toUpperCase()}`;
@@ -2707,11 +2783,26 @@
       drawTankIconCanvas(document.getElementById(`preview-${id}`), id, hangarEditingPlayer);
     }
     for (const id of Object.keys(MAPS)) drawMapThumb(document.getElementById(`thumb-${id}`), id);
+    const randCv = document.getElementById('thumb-random');
+    if (randCv) {
+      const c = randCv.getContext('2d'), w = randCv.width, h = randCv.height;
+      const g = c.createLinearGradient(0, 0, w, h);
+      g.addColorStop(0, '#0f172a'); g.addColorStop(0.5, '#1e1b4b'); g.addColorStop(1, '#082f49');
+      c.fillStyle = g; c.fillRect(0, 0, w, h);
+      const texKeys = ['ground_grass', 'ground_sand', 'ground_cyber', 'ground_arctic', 'ground_volcano'];
+      const sliceW = w / texKeys.length;
+      texKeys.forEach((k, idx) => {
+        if (sprites[k]) { c.save(); c.globalAlpha = 0.55; c.drawImage(sprites[k], idx * sliceW, 0, sliceW, h); c.restore(); }
+      });
+      c.fillStyle = 'rgba(7,12,22,0.45)'; c.fillRect(0, 0, w, h);
+      c.font = '900 34px sans-serif'; c.textAlign = 'center'; c.fillStyle = '#38bdf8';
+      c.fillText('🎲 ?', w / 2, h / 2 + 12);
+    }
     renderSkinShopUI();
     syncLobbySummary();
     if (tanks.length >= 1) drawTankIconCanvas(document.getElementById('hud-p1-icon'), tanks[0].classId, 1, -Math.PI / 6, SaveManager.getEquippedSkin());
     const enemyIconTank = mode === '2v2' ? tanks[2] : tanks[1];
-    if (enemyIconTank && mode !== 'survival') drawTankIconCanvas(document.getElementById('hud-p2-icon'), enemyIconTank.classId, 2);
+    if (enemyIconTank && !isWaveMode()) drawTankIconCanvas(document.getElementById('hud-p2-icon'), enemyIconTank.classId, 2);
   }
 
   function loop(ts) {
@@ -2900,11 +2991,25 @@
   document.querySelectorAll('[data-map]').forEach(card => {
     card.addEventListener('click', () => {
       selectedMapId = card.dataset.map;
+      autoRandomMap = (selectedMapId === 'random');
       SaveManager.setPref('mapId', selectedMapId);
+      SaveManager.setPref('autoRandomMap', autoRandomMap);
       document.querySelectorAll('[data-map]').forEach(c => c.classList.toggle('selected', c === card));
-      buildArena(); syncLobbySummary();
+      rollActiveMap(); buildArena(); syncLobbySummary();
     });
   });
+
+  if (btnAutoRandMap) {
+    btnAutoRandMap.addEventListener('click', () => {
+      autoRandomMap = !autoRandomMap;
+      if (autoRandomMap && selectedMapId !== 'random') selectedMapId = 'random';
+      else if (!autoRandomMap && selectedMapId === 'random') selectedMapId = activeMapId || 'grassland';
+      SaveManager.setPref('autoRandomMap', autoRandomMap);
+      SaveManager.setPref('mapId', selectedMapId);
+      document.querySelectorAll('[data-map]').forEach(c => c.classList.toggle('selected', c.dataset.map === selectedMapId));
+      syncLobbySummary();
+    });
+  }
 
   document.querySelectorAll('[data-diff]').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -3121,6 +3226,6 @@
   syncHangarSelectionUI();
   resetRound();
   renderMenuPreviews();
-  loadSprites(() => { buildArenaBackground(MAPS[selectedMapId]); renderMenuPreviews(); });
+  loadSprites(() => { buildArenaBackground(MAPS[activeMapId] || MAPS.grassland); renderMenuPreviews(); });
   requestAnimationFrame(loop);
 })();

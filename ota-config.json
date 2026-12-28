@@ -1,7 +1,7 @@
 {
-  "version": "1.4.2",
-  "build": 8,
+  "version": "1.5.0",
+  "build": 9,
   "minApkVersion": 1,
   "manifestUrl": "https://fev991.github.io/chien-xa-doi-khang/ota/version.json",
-  "notes": "Cân bằng lại chế độ Sinh Tồn · Đánh Boss dễ thở hơn: giảm máu/tốc đạn Boss, rộng khe né đạn 5 tia, hồi +55%/+75% HP qua đợt và thả sẵn hộp máu khi gặp Boss"
+  "notes": "Chế độ Vô Tận (Endless), Bản đồ Ngẫu Nhiên & tự đổi map (AI/Boss), cân bằng lại độ khó Boss vừa tay & sửa triệt để lỗi rung màn hình sau khi thắng"
 }
