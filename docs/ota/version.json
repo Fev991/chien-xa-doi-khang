@@ -1,9 +1,9 @@
 {
-  "version": "1.4.1",
-  "build": 7,
+  "version": "1.4.2",
+  "build": 8,
   "minApkVersion": 1,
   "bundleUrl": "bundle.zip",
-  "bundleSizeKB": 1343.8,
-  "notes": "Cân bằng kinh tế Xu & độ khó: giảm Xu thưởng/trận, tăng giá Skin (180–990 Xu), giảm sức mạnh nâng cấp (+4%/cấp) và AI/Boss tự tăng lực theo cấp nâng cấp",
-  "updatedAt": "2026-12-28T11:33:55.314Z"
+  "bundleSizeKB": 1344,
+  "notes": "Cân bằng lại chế độ Sinh Tồn · Đánh Boss dễ thở hơn: giảm máu/tốc đạn Boss, rộng khe né đạn 5 tia, hồi +55%/+75% HP qua đợt và thả sẵn hộp máu khi gặp Boss",
+  "updatedAt": "2026-12-28T11:41:48.815Z"
 }

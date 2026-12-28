@@ -541,9 +541,8 @@
     const b = BOSS_TEMPLATE;
     const upg = SaveManager.data.upgrades;
     const upgRatio = ((upg.armor || 0) + (upg.firepower || 0) + (upg.reload || 0)) / 15;
-    const bossHp = Math.round(bossCfg.hp * (1 + upgRatio * 0.18));
-    const bossDmgScale = (bossCfg.dmgMult || 1) * (1 + upgRatio * 0.14);
-    const bossCdScale = 1 - upgRatio * 0.10;
+    const bossHp = Math.round(bossCfg.hp * (1 + upgRatio * 0.10));
+    const bossDmgScale = (bossCfg.dmgMult || 1) * (1 + upgRatio * 0.08);
     return {
       id, team: 2, isBoss: true, isAI: true,
       classId: 'boss', className: bossCfg.name || b.name,
@@ -553,7 +552,7 @@
       bodyScale: b.bodyScale, barrelScale: b.barrelScale,
       hp: bossHp, maxHp: bossHp,
       speed: b.speed,
-      baseFireCd: b.fireCd * bossCdScale, baseSpecialCd: b.specialCd * bossCdScale,
+      baseFireCd: b.fireCd, baseSpecialCd: b.specialCd,
       baseDashCd: b.dashCd, baseShieldCd: b.shieldCd,
       dmg: Math.round(b.dmg * bossDmgScale),
       specialDmg: Math.round(b.specialDmg * bossDmgScale),
@@ -582,13 +581,14 @@
     const sp = mapDef.spawns;
     let nextId = 2;
 
-    // Keep P1 alive between waves (heal +35% on wave clear)
+    // Keep P1 alive between waves (heal +55% on normal wave clear, +75% before Boss wave!)
     if (waveIdx === 1 || tanks.length === 0) {
       buildArena();
       tanks = [createTank(1, 1, sp[0].x, sp[0].y, sp[0].a, selectedTankP1, false)];
     } else {
       const p1 = tanks[0];
-      const heal = Math.round(p1.maxHp * 0.35);
+      const healPct = wDef.boss ? 0.75 : 0.55;
+      const heal = Math.round(p1.maxHp * healPct);
       p1.hp = Math.min(p1.maxHp, p1.hp + heal);
       p1.fireCd = 0; p1.specialCd = 0; p1.dashCd = 0; p1.shieldCd = 0;
       tanks = [p1];
@@ -601,6 +601,8 @@
       const bsp = sp[1];
       tanks.push(createBossTank(nextId++, bsp.x, bsp.y, wDef.boss));
       spIdx = 2;
+      // Drop a helpful Medkit near center-left on Boss waves
+      if (pickups.length < 3) pickups.push({ x: WORLD_W * 0.36, y: WORLD_H * 0.5, r: 16, type: 'heal', bornAt: elapsedTime });
       SoundFX.bossAlert();
     }
     for (const e of wDef.enemies) {
@@ -1046,7 +1048,7 @@
       if (t.specialType === 'fan3') {
         for (const off of [-0.16, 0, 0.16]) spawnSingleProjectile(t, baseAngle + off, true, t.specialDmg, t.specialSplash, buffId === 'pierce', t.specialBounces);
       } else if (t.specialType === 'boss_fan') {
-        for (const off of [-0.34, -0.17, 0, 0.17, 0.34]) spawnSingleProjectile(t, baseAngle + off, true, t.specialDmg, t.specialSplash, false, 0);
+        for (const off of [-0.42, -0.21, 0, 0.21, 0.42]) spawnSingleProjectile(t, baseAngle + off, true, t.specialDmg, t.specialSplash, false, 0);
       } else if (t.specialType === 'ricochet_burst') {
         for (const off of [-0.09, 0.09]) spawnSingleProjectile(t, baseAngle + off, true, t.specialDmg, t.specialSplash, buffId === 'pierce', t.specialBounces);
       } else {
