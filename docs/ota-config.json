@@ -1,7 +1,7 @@
 {
-  "version": "1.4.0",
-  "build": 6,
+  "version": "1.4.1",
+  "build": 7,
   "minApkVersion": 1,
   "manifestUrl": "https://fev991.github.io/chien-xa-doi-khang/ota/version.json",
-  "notes": "Logo HD mới & Kho Skin Chiến Xa (10 mẫu mua bằng Xu: Tiger-II, E-100 Bắc Cực, KV-2, Panzer IV, Song Nòng Thép, Chiến Xa Bay Sci-Fi...)"
+  "notes": "Cân bằng kinh tế Xu & độ khó: giảm Xu thưởng/trận, tăng giá Skin (180–990 Xu), giảm sức mạnh nâng cấp (+4%/cấp) và AI/Boss tự tăng lực theo cấp nâng cấp"
 }

@@ -487,12 +487,14 @@
     const skin = team === 1 ? cls.p1 : cls.p2;
     const preset = isAI ? AI_PRESETS[aiDiff] : null;
 
-    // Apply Garage upgrades ONLY to P1 in Solo / Survival (keep PvP fair!)
-    const applyUpgrades = (team === 1 && mode !== 'pvp');
+    // Apply balanced Garage upgrades to P1 only; scale enemy AI smoothly so upgraded matches stay challenging!
     const upg = SaveManager.data.upgrades;
-    const hpUpg = applyUpgrades ? (1 + upg.armor * 0.08) : 1;
-    const dmgUpg = applyUpgrades ? (1 + upg.firepower * 0.07) : 1;
-    const cdUpg = applyUpgrades ? Math.max(0.68, 1 - upg.reload * 0.06) : 1;
+    const upgRatio = ((upg.armor || 0) + (upg.firepower || 0) + (upg.reload || 0)) / 15;
+    const applyUpgrades = (team === 1 && !isAI && mode !== 'pvp');
+    const scaleEnemy = (team === 2 && isAI && mode !== 'pvp');
+    const hpUpg = applyUpgrades ? (1 + upg.armor * 0.04) : (scaleEnemy ? (1 + upgRatio * 0.14) : 1);
+    const dmgUpg = applyUpgrades ? (1 + upg.firepower * 0.04) : (scaleEnemy ? (1 + upgRatio * 0.12) : 1);
+    const cdUpg = applyUpgrades ? Math.max(0.85, 1 - upg.reload * 0.03) : (scaleEnemy ? (1 - upgRatio * 0.08) : 1);
 
     const hpMult = customOverride ? (customOverride.hpMult || 1) : (preset ? preset.hpMult : 1);
     const dmgMult = customOverride ? (customOverride.dmgMult || 1) : (preset ? preset.dmgMult : 1);
@@ -537,6 +539,11 @@
 
   function createBossTank(id, x, y, bossCfg) {
     const b = BOSS_TEMPLATE;
+    const upg = SaveManager.data.upgrades;
+    const upgRatio = ((upg.armor || 0) + (upg.firepower || 0) + (upg.reload || 0)) / 15;
+    const bossHp = Math.round(bossCfg.hp * (1 + upgRatio * 0.18));
+    const bossDmgScale = (bossCfg.dmgMult || 1) * (1 + upgRatio * 0.14);
+    const bossCdScale = 1 - upgRatio * 0.10;
     return {
       id, team: 2, isBoss: true, isAI: true,
       classId: 'boss', className: bossCfg.name || b.name,
@@ -544,12 +551,12 @@
       color: b.color, darkColor: b.dark,
       bodySprite: b.body, barrelSprite: b.barrel, bulletSprite: b.bullet,
       bodyScale: b.bodyScale, barrelScale: b.barrelScale,
-      hp: bossCfg.hp, maxHp: bossCfg.hp,
+      hp: bossHp, maxHp: bossHp,
       speed: b.speed,
-      baseFireCd: b.fireCd, baseSpecialCd: b.specialCd,
+      baseFireCd: b.fireCd * bossCdScale, baseSpecialCd: b.specialCd * bossCdScale,
       baseDashCd: b.dashCd, baseShieldCd: b.shieldCd,
-      dmg: Math.round(b.dmg * (bossCfg.dmgMult || 1)),
-      specialDmg: Math.round(b.specialDmg * (bossCfg.dmgMult || 1)),
+      dmg: Math.round(b.dmg * bossDmgScale),
+      specialDmg: Math.round(b.specialDmg * bossDmgScale),
       specialSplash: b.specialSplash, specialType: b.specialType,
       bulletSpeed: b.bulletSpeed, specialSpeed: b.specialSpeed,
       bounces: 0, specialBounces: 0,
@@ -1307,12 +1314,13 @@
     phase = 'over';
     gameOverLockout = 0.7;
 
-    let earnedCoins = 15 + stats.crates * 5;
+    const crateBonus = Math.min(3, stats.crates) * 2;
+    let earnedCoins = 3;
     let p1Won = false;
 
     if (mode === 'survival') {
       p1Won = survivalCleared;
-      earnedCoins = survivalKills * 15 + (survivalWave - 1) * 25 + (survivalCleared ? 120 : 0) + stats.crates * 5;
+      earnedCoins = survivalKills * 4 + (survivalWave - 1) * 10 + (survivalCleared ? 55 : 0) + crateBonus;
       if (survivalWave > SaveManager.data.bestWave) SaveManager.data.bestWave = survivalWave;
       overBadge.textContent = survivalCleared ? 'TOÀN THẮNG SINH TỒN' : `DỪNG CHÂN ĐỢT ${survivalWave}`;
       overBadge.className = survivalCleared ? 'over-badge' : 'over-badge lose';
@@ -1322,20 +1330,23 @@
       const p2Lbl = mode === 'ai' ? AI_PRESETS[aiDiff].label.toUpperCase() : 'P2';
       p1Won = scores.p1 > scores.p2 || (scores.p1 === scores.p2 && lastWinnerId === 1);
       const isDraw = scores.p1 === scores.p2 && lastWinnerId === 0;
+      const fmtMult = matchFormat > 1 ? 1.0 : 0.6;
 
       if (mode === 'ai' || mode === '2v2') {
         if (p1Won) {
-          earnedCoins = AI_PRESETS[aiDiff].rewardCoins + (mode === '2v2' ? 20 : 0) + stats.crates * 6;
+          const base = Math.round((AI_PRESETS[aiDiff].rewardCoins + (mode === '2v2' ? 10 : 0)) * fmtMult);
+          earnedCoins = base + crateBonus;
           SaveManager.data.wins++;
           SaveManager.data.streak++;
           SaveManager.data.bestStreak = Math.max(SaveManager.data.bestStreak, SaveManager.data.streak);
           tryUnlockAchievement('first_win');
           if (SaveManager.data.streak >= 3) tryUnlockAchievement('streak_3');
         } else {
+          earnedCoins = 3;
           SaveManager.data.streak = 0;
         }
       } else {
-        earnedCoins = 30 + stats.crates * 5;
+        earnedCoins = p1Won ? (Math.round(18 * fmtMult) + crateBonus) : 5;
       }
 
       if (isDraw) { overBadge.textContent = 'HÒA'; overBadge.className = 'over-badge'; winnerTitle.textContent = 'TRẬN ĐẤU HÒA!'; }

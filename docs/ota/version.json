@@ -1,9 +1,9 @@
 {
-  "version": "1.4.0",
-  "build": 6,
+  "version": "1.4.1",
+  "build": 7,
   "minApkVersion": 1,
   "bundleUrl": "bundle.zip",
-  "bundleSizeKB": 1343.6,
-  "notes": "Logo HD mới & Kho Skin Chiến Xa (10 mẫu mua bằng Xu: Tiger-II, E-100 Bắc Cực, KV-2, Panzer IV, Song Nòng Thép, Chiến Xa Bay Sci-Fi...)",
-  "updatedAt": "2026-12-28T11:29:17.509Z"
+  "bundleSizeKB": 1343.8,
+  "notes": "Cân bằng kinh tế Xu & độ khó: giảm Xu thưởng/trận, tăng giá Skin (180–990 Xu), giảm sức mạnh nâng cấp (+4%/cấp) và AI/Boss tự tăng lực theo cấp nâng cấp",
+  "updatedAt": "2026-12-28T11:33:55.314Z"
 }

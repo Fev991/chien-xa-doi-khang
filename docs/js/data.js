@@ -89,7 +89,7 @@
       p2: { body: 'hull_titan_p2', barrel: 'gun_titan_p2', bullet: 'shell_grenade', color: '#ef4444', dark: '#7f1d1d' }
     },
     ricochet: {
-      id: 'ricochet', name: 'RICOCHET', role: 'Bắn nảy', cost: 100,
+      id: 'ricochet', name: 'RICOCHET', role: 'Bắn nảy', cost: 250,
       spDesc: 'Đạn Plasma nảy tường 2 lần + Siêu tia 4 lần!',
       bars: { hp: 68, spd: 86, atk: 88 },
       hp: 105, speed: 302, r: 24,
@@ -124,9 +124,9 @@
 
   // Fair & Balanced AI Presets
   const AI_PRESETS = {
-    easy:   { label: 'AI Dễ',     hpMult: 0.75, dmgMult: 0.65, speedMult: 0.74, fireCdMult: 1.85, aimError: 0.28, dodgeChance: 0.08, contestCrate: false, leadFactor: 0.0,  turnRate: 6.8,  telegraphDur: 0.45, rewardCoins: 35 },
-    normal: { label: 'AI Thường', hpMult: 0.90, dmgMult: 0.82, speedMult: 0.86, fireCdMult: 1.38, aimError: 0.15, dodgeChance: 0.22, contestCrate: true,  leadFactor: 0.12, turnRate: 9.2,  telegraphDur: 0.35, rewardCoins: 60 },
-    hard:   { label: 'AI Khó',    hpMult: 1.05, dmgMult: 1.00, speedMult: 0.96, fireCdMult: 1.08, aimError: 0.06, dodgeChance: 0.48, contestCrate: true,  leadFactor: 0.40, turnRate: 13.0, telegraphDur: 0.24, rewardCoins: 95 }
+    easy:   { label: 'AI Dễ',     hpMult: 0.80, dmgMult: 0.72, speedMult: 0.78, fireCdMult: 1.65, aimError: 0.24, dodgeChance: 0.12, contestCrate: false, leadFactor: 0.0,  turnRate: 7.4,  telegraphDur: 0.42, rewardCoins: 12 },
+    normal: { label: 'AI Thường', hpMult: 0.96, dmgMult: 0.90, speedMult: 0.90, fireCdMult: 1.24, aimError: 0.12, dodgeChance: 0.28, contestCrate: true,  leadFactor: 0.18, turnRate: 10.2, telegraphDur: 0.30, rewardCoins: 25 },
+    hard:   { label: 'AI Khó',    hpMult: 1.15, dmgMult: 1.08, speedMult: 1.00, fireCdMult: 0.98, aimError: 0.04, dodgeChance: 0.56, contestCrate: true,  leadFactor: 0.48, turnRate: 14.0, telegraphDur: 0.20, rewardCoins: 45 }
   };
 
   // 3 Arena Maps
@@ -289,11 +289,11 @@
 
   // Achievements / Milestones with automatic Coin Rewards
   const ACHIEVEMENTS = [
-    { id: 'first_win',    icon: '🥇', name: 'Chiến Thắng Đầu Tiên', reward: 50 },
-    { id: 'crate_hunter', icon: '✈️', name: 'Thợ Săn Hòm Quà (5 hòm)', reward: 60 },
-    { id: 'barrel_boom',  icon: '💥', name: 'Chuyên Gia Chất Nổ', reward: 80 },
-    { id: 'boss_slayer',  icon: '☠️', name: 'Sát Thủ Boss Khổng Lồ', reward: 100 },
-    { id: 'streak_3',     icon: '🔥', name: 'Chuỗi Thắng 3 Trận', reward: 90 }
+    { id: 'first_win',    icon: '🥇', name: 'Chiến Thắng Đầu Tiên', reward: 20 },
+    { id: 'crate_hunter', icon: '✈️', name: 'Thợ Săn Hòm Quà (5 hòm)', reward: 30 },
+    { id: 'barrel_boom',  icon: '💥', name: 'Chuyên Gia Chất Nổ', reward: 40 },
+    { id: 'boss_slayer',  icon: '☠️', name: 'Sát Thủ Boss Khổng Lồ', reward: 60 },
+    { id: 'streak_3',     icon: '🔥', name: 'Chuỗi Thắng 3 Trận', reward: 45 }
   ];
 
   const EMOTES = ['😎', '🔥', '😂', '👍'];
@@ -301,28 +301,28 @@
   // 10 Curated HD Tank Skins collected from CraftPix, Bleed's Game Art, Looneybits & OpenGameArt
   const TANK_SKINS = [
     { id: 'default', name: 'Mặc Định', rarity: 'Cơ bản', rarityCol: '#94a3b8', source: 'CraftPix HD', cost: 0, body: null, gun: null, hasTracks: true },
-    { id: 'crimson_guard', name: 'Huyết Long Đỏ', rarity: 'Hiếm', rarityCol: '#38bdf8', source: 'CraftPix HD', cost: 80, body: 'skin_crimson_hull', gun: 'skin_crimson_gun', bullet: 'shell_heavy', color: '#f43f5e', hasTracks: true, bodyScale: 0.42, barrelScale: 0.40, pivotY: 0.72 },
-    { id: 'cyber_phantom', name: 'Bóng Ma Cyber', rarity: 'Hiếm', rarityCol: '#38bdf8', source: 'CraftPix HD', cost: 100, body: 'skin_phantom_hull', gun: 'skin_phantom_gun', bullet: 'shell_plasma', color: '#2dd4bf', hasTracks: true, bodyScale: 0.42, barrelScale: 0.40, pivotY: 0.72 },
-    { id: 'panzer_ace', name: 'Panzer IV Chiến Binh', rarity: 'Hiếm', rarityCol: '#38bdf8', source: 'WW2 Vector HD', cost: 120, body: 'skin_panzer_hull', gun: 'skin_panzer_gun', bullet: 'shell_sniper', color: '#84cc16', hasTracks: false, bodyScale: 0.42, barrelScale: 0.44, pivotY: 0.79 },
-    { id: 'olive_reaper', name: 'Thần Chết Rừng Xanh', rarity: 'Hiếm', rarityCol: '#38bdf8', source: 'CraftPix HD', cost: 130, body: 'skin_reaper_hull', gun: 'skin_reaper_gun', bullet: 'shell_medium', color: '#a3e635', hasTracks: true, bodyScale: 0.42, barrelScale: 0.40, pivotY: 0.72 },
-    { id: 'desert_tiger', name: 'Mãnh Hổ Tiger-II', rarity: 'Sử thi', rarityCol: '#c084fc', source: 'Bleed WW2 HD', cost: 140, body: 'skin_tiger_hull', gun: 'skin_tiger_gun', bullet: 'shell_heavy', color: '#fbbf24', hasTracks: false, bodyScale: 0.44, barrelScale: 0.46, pivotY: 0.78 },
-    { id: 'soviet_kv2', name: 'Pháo Đài KV-2', rarity: 'Sử thi', rarityCol: '#c084fc', source: 'Bleed WW2 HD', cost: 150, body: 'skin_kv2_hull', gun: 'skin_kv2_gun', bullet: 'shell_grenade', color: '#cbd5e1', hasTracks: false, bodyScale: 0.44, barrelScale: 0.44, pivotY: 0.74 },
-    { id: 'arctic_e100', name: 'Siêu Tăng Bắc Cực E-100', rarity: 'Sử thi', rarityCol: '#c084fc', source: 'Bleed WW2 HD', cost: 160, body: 'skin_e100_hull', gun: 'skin_e100_gun', bullet: 'shell_sniper', color: '#7dd3fc', hasTracks: false, bodyScale: 0.44, barrelScale: 0.44, pivotY: 0.74 },
-    { id: 'twin_juggernaut', name: 'Song Nòng Thép', rarity: 'Huyền thoại', rarityCol: '#f59e0b', source: 'CraftPix HD', cost: 180, body: 'skin_jugger_hull', gun: 'skin_jugger_gun', bullet: 'shell_heavy', color: '#38bdf8', hasTracks: true, bodyScale: 0.44, barrelScale: 0.44, pivotY: 0.72 },
-    { id: 'neon_hover', name: 'Chiến Xa Bay Sci-Fi', rarity: 'Huyền thoại', rarityCol: '#f59e0b', source: 'Sci-Fi Hover', cost: 220, body: 'skin_hover_hull', gun: null, bullet: 'shell_plasma', color: '#22d3ee', hasTracks: false, singleSprite: true, bodyScale: 0.45 }
+    { id: 'crimson_guard', name: 'Huyết Long Đỏ', rarity: 'Hiếm', rarityCol: '#38bdf8', source: 'CraftPix HD', cost: 180, body: 'skin_crimson_hull', gun: 'skin_crimson_gun', bullet: 'shell_heavy', color: '#f43f5e', hasTracks: true, bodyScale: 0.42, barrelScale: 0.40, pivotY: 0.72 },
+    { id: 'cyber_phantom', name: 'Bóng Ma Cyber', rarity: 'Hiếm', rarityCol: '#38bdf8', source: 'CraftPix HD', cost: 220, body: 'skin_phantom_hull', gun: 'skin_phantom_gun', bullet: 'shell_plasma', color: '#2dd4bf', hasTracks: true, bodyScale: 0.42, barrelScale: 0.40, pivotY: 0.72 },
+    { id: 'panzer_ace', name: 'Panzer IV Chiến Binh', rarity: 'Hiếm', rarityCol: '#38bdf8', source: 'WW2 Vector HD', cost: 260, body: 'skin_panzer_hull', gun: 'skin_panzer_gun', bullet: 'shell_sniper', color: '#84cc16', hasTracks: false, bodyScale: 0.42, barrelScale: 0.44, pivotY: 0.79 },
+    { id: 'olive_reaper', name: 'Thần Chết Rừng Xanh', rarity: 'Hiếm', rarityCol: '#38bdf8', source: 'CraftPix HD', cost: 300, body: 'skin_reaper_hull', gun: 'skin_reaper_gun', bullet: 'shell_medium', color: '#a3e635', hasTracks: true, bodyScale: 0.42, barrelScale: 0.40, pivotY: 0.72 },
+    { id: 'desert_tiger', name: 'Mãnh Hổ Tiger-II', rarity: 'Sử thi', rarityCol: '#c084fc', source: 'Bleed WW2 HD', cost: 420, body: 'skin_tiger_hull', gun: 'skin_tiger_gun', bullet: 'shell_heavy', color: '#fbbf24', hasTracks: false, bodyScale: 0.44, barrelScale: 0.46, pivotY: 0.78 },
+    { id: 'soviet_kv2', name: 'Pháo Đài KV-2', rarity: 'Sử thi', rarityCol: '#c084fc', source: 'Bleed WW2 HD', cost: 480, body: 'skin_kv2_hull', gun: 'skin_kv2_gun', bullet: 'shell_grenade', color: '#cbd5e1', hasTracks: false, bodyScale: 0.44, barrelScale: 0.44, pivotY: 0.74 },
+    { id: 'arctic_e100', name: 'Siêu Tăng Bắc Cực E-100', rarity: 'Sử thi', rarityCol: '#c084fc', source: 'Bleed WW2 HD', cost: 550, body: 'skin_e100_hull', gun: 'skin_e100_gun', bullet: 'shell_sniper', color: '#7dd3fc', hasTracks: false, bodyScale: 0.44, barrelScale: 0.44, pivotY: 0.74 },
+    { id: 'twin_juggernaut', name: 'Song Nòng Thép', rarity: 'Huyền thoại', rarityCol: '#f59e0b', source: 'CraftPix HD', cost: 750, body: 'skin_jugger_hull', gun: 'skin_jugger_gun', bullet: 'shell_heavy', color: '#38bdf8', hasTracks: true, bodyScale: 0.44, barrelScale: 0.44, pivotY: 0.72 },
+    { id: 'neon_hover', name: 'Chiến Xa Bay Sci-Fi', rarity: 'Huyền thoại', rarityCol: '#f59e0b', source: 'Sci-Fi Hover', cost: 990, body: 'skin_hover_hull', gun: null, bullet: 'shell_plasma', color: '#22d3ee', hasTracks: false, singleSprite: true, bodyScale: 0.45 }
   ];
 
   // Garage Upgrades (saved via localStorage, applied in Solo / Survival)
   const UPGRADES = {
-    armor:    { id: 'armor',    name: 'Giáp Hợp Kim',  desc: '+8% Máu tối đa / cấp', maxLv: 5, baseCost: 40, stepCost: 35 },
-    firepower:{ id: 'firepower',name: 'Nòng Xung Lực', desc: '+7% Sát thương / cấp', maxLv: 5, baseCost: 45, stepCost: 40 },
-    reload:   { id: 'reload',   name: 'Nạp Đạn Nhanh', desc: '-6% Hồi chiêu / cấp',  maxLv: 5, baseCost: 45, stepCost: 40 }
+    armor:    { id: 'armor',    name: 'Giáp Hợp Kim',  desc: '+4% Máu tối đa / cấp', maxLv: 5, baseCost: 60, stepCost: 65 },
+    firepower:{ id: 'firepower',name: 'Nòng Xung Lực', desc: '+4% Sát thương / cấp', maxLv: 5, baseCost: 70, stepCost: 75 },
+    reload:   { id: 'reload',   name: 'Nạp Đạn Nhanh', desc: '-3% Hồi chiêu / cấp',  maxLv: 5, baseCost: 70, stepCost: 75 }
   };
 
   // Persistent SaveManager (localStorage)
   const SAVE_KEY = 'cyber_tank_arena_save_v2';
   const DEFAULT_SAVE = {
-    coins: 120, // Starter gift so player can unlock Ricochet or try upgrades right away
+    coins: 25, // Modest starter coins — earn more by winning matches & Boss Survival!
     wins: 0,
     streak: 0,
     bestStreak: 0,
