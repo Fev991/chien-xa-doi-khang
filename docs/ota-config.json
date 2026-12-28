@@ -1,7 +1,7 @@
 {
-  "version": "1.3.0",
-  "build": 5,
+  "version": "1.4.0",
+  "build": 6,
   "minApkVersion": 1,
   "manifestUrl": "https://fev991.github.io/chien-xa-doi-khang/ota/version.json",
-  "notes": "Đại nâng cấp đồ họa HD từ OpenGameArt & CraftPix: Model 5 chiến xa 2D siêu chi tiết, bánh xích động, máy bay B-17, cổng dịch chuyển 3D, vụ nổ 9 khung hình & texture HD cho cả 5 bản đồ"
+  "notes": "Logo HD mới & Kho Skin Chiến Xa (10 mẫu mua bằng Xu: Tiger-II, E-100 Bắc Cực, KV-2, Panzer IV, Song Nòng Thép, Chiến Xa Bay Sci-Fi...)"
 }

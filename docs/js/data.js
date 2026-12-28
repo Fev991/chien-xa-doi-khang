@@ -22,6 +22,15 @@
     'hull_titan_p1.png', 'gun_titan_p1.png', 'hull_titan_p2.png', 'gun_titan_p2.png',
     'hull_ricochet_p1.png', 'gun_ricochet_p1.png', 'hull_ricochet_p2.png', 'gun_ricochet_p2.png',
     'hull_boss.png', 'gun_boss.png',
+    'skin_crimson_hull.png', 'skin_crimson_gun.png',
+    'skin_phantom_hull.png', 'skin_phantom_gun.png',
+    'skin_reaper_hull.png', 'skin_reaper_gun.png',
+    'skin_jugger_hull.png', 'skin_jugger_gun.png',
+    'skin_tiger_hull.png', 'skin_tiger_gun.png',
+    'skin_e100_hull.png', 'skin_e100_gun.png',
+    'skin_kv2_hull.png', 'skin_kv2_gun.png',
+    'skin_panzer_hull.png', 'skin_panzer_gun.png',
+    'skin_hover_hull.png',
     'track_a.png', 'track_b.png',
     'shell_light.png', 'shell_medium.png', 'shell_heavy.png', 'shell_sniper.png', 'shell_plasma.png', 'shell_grenade.png',
     'flash_a.png', 'flash_b.png', 'exhaust_fire.png', 'tire_track.png',
@@ -289,6 +298,20 @@
 
   const EMOTES = ['😎', '🔥', '😂', '👍'];
 
+  // 10 Curated HD Tank Skins collected from CraftPix, Bleed's Game Art, Looneybits & OpenGameArt
+  const TANK_SKINS = [
+    { id: 'default', name: 'Mặc Định', rarity: 'Cơ bản', rarityCol: '#94a3b8', source: 'CraftPix HD', cost: 0, body: null, gun: null, hasTracks: true },
+    { id: 'crimson_guard', name: 'Huyết Long Đỏ', rarity: 'Hiếm', rarityCol: '#38bdf8', source: 'CraftPix HD', cost: 80, body: 'skin_crimson_hull', gun: 'skin_crimson_gun', bullet: 'shell_heavy', color: '#f43f5e', hasTracks: true, bodyScale: 0.42, barrelScale: 0.40, pivotY: 0.72 },
+    { id: 'cyber_phantom', name: 'Bóng Ma Cyber', rarity: 'Hiếm', rarityCol: '#38bdf8', source: 'CraftPix HD', cost: 100, body: 'skin_phantom_hull', gun: 'skin_phantom_gun', bullet: 'shell_plasma', color: '#2dd4bf', hasTracks: true, bodyScale: 0.42, barrelScale: 0.40, pivotY: 0.72 },
+    { id: 'panzer_ace', name: 'Panzer IV Chiến Binh', rarity: 'Hiếm', rarityCol: '#38bdf8', source: 'WW2 Vector HD', cost: 120, body: 'skin_panzer_hull', gun: 'skin_panzer_gun', bullet: 'shell_sniper', color: '#84cc16', hasTracks: false, bodyScale: 0.42, barrelScale: 0.44, pivotY: 0.79 },
+    { id: 'olive_reaper', name: 'Thần Chết Rừng Xanh', rarity: 'Hiếm', rarityCol: '#38bdf8', source: 'CraftPix HD', cost: 130, body: 'skin_reaper_hull', gun: 'skin_reaper_gun', bullet: 'shell_medium', color: '#a3e635', hasTracks: true, bodyScale: 0.42, barrelScale: 0.40, pivotY: 0.72 },
+    { id: 'desert_tiger', name: 'Mãnh Hổ Tiger-II', rarity: 'Sử thi', rarityCol: '#c084fc', source: 'Bleed WW2 HD', cost: 140, body: 'skin_tiger_hull', gun: 'skin_tiger_gun', bullet: 'shell_heavy', color: '#fbbf24', hasTracks: false, bodyScale: 0.44, barrelScale: 0.46, pivotY: 0.78 },
+    { id: 'soviet_kv2', name: 'Pháo Đài KV-2', rarity: 'Sử thi', rarityCol: '#c084fc', source: 'Bleed WW2 HD', cost: 150, body: 'skin_kv2_hull', gun: 'skin_kv2_gun', bullet: 'shell_grenade', color: '#cbd5e1', hasTracks: false, bodyScale: 0.44, barrelScale: 0.44, pivotY: 0.74 },
+    { id: 'arctic_e100', name: 'Siêu Tăng Bắc Cực E-100', rarity: 'Sử thi', rarityCol: '#c084fc', source: 'Bleed WW2 HD', cost: 160, body: 'skin_e100_hull', gun: 'skin_e100_gun', bullet: 'shell_sniper', color: '#7dd3fc', hasTracks: false, bodyScale: 0.44, barrelScale: 0.44, pivotY: 0.74 },
+    { id: 'twin_juggernaut', name: 'Song Nòng Thép', rarity: 'Huyền thoại', rarityCol: '#f59e0b', source: 'CraftPix HD', cost: 180, body: 'skin_jugger_hull', gun: 'skin_jugger_gun', bullet: 'shell_heavy', color: '#38bdf8', hasTracks: true, bodyScale: 0.44, barrelScale: 0.44, pivotY: 0.72 },
+    { id: 'neon_hover', name: 'Chiến Xa Bay Sci-Fi', rarity: 'Huyền thoại', rarityCol: '#f59e0b', source: 'Sci-Fi Hover', cost: 220, body: 'skin_hover_hull', gun: null, bullet: 'shell_plasma', color: '#22d3ee', hasTracks: false, singleSprite: true, bodyScale: 0.45 }
+  ];
+
   // Garage Upgrades (saved via localStorage, applied in Solo / Survival)
   const UPGRADES = {
     armor:    { id: 'armor',    name: 'Giáp Hợp Kim',  desc: '+8% Máu tối đa / cấp', maxLv: 5, baseCost: 40, stepCost: 35 },
@@ -306,6 +329,8 @@
     bestWave: 0,
     cratesCollected: 0,
     unlockedTanks: ['vanguard', 'striker', 'titan'],
+    ownedSkins: ['default'],
+    equippedSkin: 'default',
     achievements: [],
     upgrades: { armor: 0, firepower: 0, reload: 0 },
     prefs: {
@@ -332,10 +357,37 @@
           this.data.upgrades = Object.assign({ armor: 0, firepower: 0, reload: 0 }, parsed.upgrades || {});
           this.data.prefs = Object.assign(JSON.parse(JSON.stringify(DEFAULT_SAVE.prefs)), parsed.prefs || {});
           if (!Array.isArray(this.data.unlockedTanks)) this.data.unlockedTanks = ['vanguard', 'striker', 'titan'];
+          if (!Array.isArray(this.data.ownedSkins)) this.data.ownedSkins = ['default'];
+          if (!this.data.ownedSkins.includes('default')) this.data.ownedSkins.unshift('default');
+          if (!this.data.equippedSkin) this.data.equippedSkin = 'default';
           if (!Array.isArray(this.data.achievements)) this.data.achievements = [];
         }
       } catch (_) {}
       return this.data;
+    },
+    hasSkin(id) {
+      return id === 'default' || (Array.isArray(this.data.ownedSkins) && this.data.ownedSkins.includes(id));
+    },
+    getEquippedSkin() {
+      const id = this.data.equippedSkin || 'default';
+      return TANK_SKINS.find(s => s.id === id) || TANK_SKINS[0];
+    },
+    buySkin(id) {
+      const sk = TANK_SKINS.find(s => s.id === id);
+      if (!sk) return false;
+      if (this.hasSkin(id)) { this.equipSkin(id); return true; }
+      if (this.data.coins < sk.cost) return false;
+      this.data.coins -= sk.cost;
+      this.data.ownedSkins.push(id);
+      this.data.equippedSkin = id;
+      this.save();
+      return true;
+    },
+    equipSkin(id) {
+      if (!this.hasSkin(id)) return false;
+      this.data.equippedSkin = id;
+      this.save();
+      return true;
     },
     unlockAchievement(id) {
       if (!Array.isArray(this.data.achievements)) this.data.achievements = [];
@@ -393,7 +445,7 @@
   global.GameData = {
     WORLD_W, WORLD_H, CELL, GRID_COLS, GRID_ROWS,
     ASSET_BASE, HD_ASSET_BASE, SPRITE_LIST, HD_SPRITE_LIST, AIRDROP_SKILLS, TANK_CLASSES,
-    BOSS_TEMPLATE, SURVIVAL_WAVES, AI_PRESETS, MAPS, UPGRADES,
+    TANK_SKINS, BOSS_TEMPLATE, SURVIVAL_WAVES, AI_PRESETS, MAPS, UPGRADES,
     ACHIEVEMENTS, EMOTES, SaveManager
   };
 })(window);

@@ -4,7 +4,7 @@
   const {
     WORLD_W, WORLD_H, CELL, GRID_COLS, GRID_ROWS,
     ASSET_BASE, HD_ASSET_BASE, SPRITE_LIST, HD_SPRITE_LIST, AIRDROP_SKILLS, TANK_CLASSES,
-    BOSS_TEMPLATE, SURVIVAL_WAVES, AI_PRESETS, MAPS, UPGRADES,
+    TANK_SKINS, BOSS_TEMPLATE, SURVIVAL_WAVES, AI_PRESETS, MAPS, UPGRADES,
     ACHIEVEMENTS, EMOTES, SaveManager
   } = window.GameData;
   const SoundFX = window.SoundFX;
@@ -77,6 +77,9 @@
 
   const lobbyCoinsEl = document.getElementById('lobby-coins');
   const hangarCoinsEl = document.getElementById('hangar-coins');
+  const skinsCoinsEl = document.getElementById('skins-coins');
+  const navSubSkinEl = document.getElementById('nav-sub-skin');
+  const skinShopGrid = document.getElementById('skin-shop-grid');
   const lobbyStreakEl = document.getElementById('lobby-streak');
   const lobbyBtBadge = document.getElementById('lobby-bt-badge');
   const tabAiSub = document.getElementById('tab-ai-sub');
@@ -495,13 +498,22 @@
     const dmgMult = customOverride ? (customOverride.dmgMult || 1) : (preset ? preset.dmgMult : 1);
     const maxHp = Math.round(cls.hp * hpMult * hpUpg);
 
+    const eqSkin = (team === 1 && !isAI) ? SaveManager.getEquippedSkin() : null;
+    const useCustomSkin = !!(eqSkin && eqSkin.id !== 'default' && eqSkin.body);
+
     return {
       id, team, isBoss: false,
       classId: cls.id, className: cls.name, isAI: !!isAI,
       x, y, vx: 0, vy: 0, angle, turretAngle: angle, r: cls.r,
-      color: skin.color, darkColor: skin.dark,
-      bodySprite: skin.body, barrelSprite: skin.barrel, bulletSprite: skin.bullet,
-      bodyScale: cls.bodyScale, barrelScale: cls.barrelScale,
+      color: useCustomSkin ? (eqSkin.color || skin.color) : skin.color, darkColor: skin.dark,
+      bodySprite: useCustomSkin ? eqSkin.body : skin.body,
+      barrelSprite: useCustomSkin ? eqSkin.gun : skin.barrel,
+      bulletSprite: useCustomSkin ? (eqSkin.bullet || skin.bullet) : skin.bullet,
+      bodyScale: useCustomSkin ? (eqSkin.bodyScale || cls.bodyScale) : cls.bodyScale,
+      barrelScale: useCustomSkin ? (eqSkin.barrelScale || cls.barrelScale) : cls.barrelScale,
+      hasTracks: useCustomSkin ? (eqSkin.hasTracks !== false) : true,
+      singleSprite: useCustomSkin ? !!eqSkin.singleSprite : false,
+      turretPivotY: useCustomSkin ? (eqSkin.pivotY || 0.72) : 0.72,
       hp: maxHp, maxHp,
       speed: cls.speed * (preset ? preset.speedMult : 1),
       baseFireCd: cls.fireCd * (preset ? preset.fireCdMult : 1) * cdUpg,
@@ -593,7 +605,7 @@
     p1NameEl.textContent = 'P1';
     p1ClassTag.textContent = tanks[0].className;
     p2HudCard.style.display = 'none';
-    drawTankIconCanvas(document.getElementById('hud-p1-icon'), tanks[0].classId, 1);
+    drawTankIconCanvas(document.getElementById('hud-p1-icon'), tanks[0].classId, 1, -Math.PI / 6, SaveManager.getEquippedSkin());
 
     updateScoreHUD();
     updateHUD();
@@ -624,7 +636,7 @@
       p2NameEl.textContent = 'ĐỘI ĐỎ (2 AI)';
       p1ClassTag.textContent = tanks[0].className;
       p2ClassTag.textContent = '2 CHIẾN XA';
-      drawTankIconCanvas(document.getElementById('hud-p1-icon'), tanks[0].classId, 1);
+      drawTankIconCanvas(document.getElementById('hud-p1-icon'), tanks[0].classId, 1, -Math.PI / 6, SaveManager.getEquippedSkin());
       drawTankIconCanvas(document.getElementById('hud-p2-icon'), tanks[2].classId, 2);
       hp1Trail.style.width = '100%'; hp2Trail.style.width = '100%';
       p1BuffEl.classList.add('hidden'); p2BuffEl.classList.add('hidden');
@@ -648,7 +660,7 @@
       : (isNetClient() ? 'BẠN (P2·BT)' : (isNetHost() ? 'KHÁCH (BT)' : 'P2'));
     p1ClassTag.textContent = tanks[0].className;
     p2ClassTag.textContent = tanks[1].className;
-    drawTankIconCanvas(document.getElementById('hud-p1-icon'), tanks[0].classId, 1);
+    drawTankIconCanvas(document.getElementById('hud-p1-icon'), tanks[0].classId, 1, -Math.PI / 6, SaveManager.getEquippedSkin());
     drawTankIconCanvas(document.getElementById('hud-p2-icon'), tanks[1].classId, 2);
 
     hp1Trail.style.width = '100%'; hp2Trail.style.width = '100%';
@@ -2124,35 +2136,49 @@
     }
     ctx.restore();
 
-    // CraftPix HD Animated Dual Tracks + Hull
-    const bodyImg = sprites[t.bodySprite], barrelImg = sprites[t.barrelSprite];
+    // CraftPix / Web HD Hull + Optional Dual Tracks + Turret (or Single Sci-Fi Hovercraft)
+    const bodyImg = sprites[t.bodySprite], barrelImg = t.barrelSprite ? sprites[t.barrelSprite] : null;
     const trackFrame = sprites[Math.floor((t.trackDist || 0) / 8) % 2 === 0 ? 'track_a' : 'track_b'];
-    ctx.save(); ctx.rotate(t.angle + Math.PI / 2);
-    if (bodyImg) {
-      const bw = bodyImg.width * t.bodyScale, bh = bodyImg.height * t.bodyScale;
-      if (trackFrame) {
-        const tw = trackFrame.width * t.bodyScale * 0.92, th = trackFrame.height * t.bodyScale * 0.88;
-        ctx.drawImage(trackFrame, -bw * 0.41 - tw / 2, -th / 2, tw, th);
-        ctx.drawImage(trackFrame,  bw * 0.41 - tw / 2, -th / 2, tw, th);
+    if (t.singleSprite) {
+      // Sci-Fi Hover Tank rotates smoothly toward aim direction with glowing hover halo
+      ctx.save();
+      ctx.rotate(t.turretAngle + Math.PI / 2);
+      ctx.strokeStyle = 'rgba(34, 211, 238, 0.45)'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(0, 0, t.r + 3 + Math.sin(elapsedTime * 12) * 1.5, 0, Math.PI * 2); ctx.stroke();
+      if (bodyImg) {
+        const bw = bodyImg.width * t.bodyScale, bh = bodyImg.height * t.bodyScale;
+        ctx.drawImage(bodyImg, -bw / 2, -bh / 2 + t.recoil * 0.45, bw, bh);
       }
-      ctx.drawImage(bodyImg, -bw / 2, -bh / 2, bw, bh);
+      ctx.restore();
     } else {
-      ctx.fillStyle = t.darkColor; ctx.strokeStyle = t.color; ctx.lineWidth = 2;
-      ctx.fillRect(-t.r, -t.r, t.r * 2, t.r * 2); ctx.strokeRect(-t.r, -t.r, t.r * 2, t.r * 2);
-    }
-    ctx.restore();
+      ctx.save(); ctx.rotate(t.angle + Math.PI / 2);
+      if (bodyImg) {
+        const bw = bodyImg.width * t.bodyScale, bh = bodyImg.height * t.bodyScale;
+        if (t.hasTracks !== false && trackFrame) {
+          const tw = trackFrame.width * t.bodyScale * 0.92, th = trackFrame.height * t.bodyScale * 0.88;
+          ctx.drawImage(trackFrame, -bw * 0.41 - tw / 2, -th / 2, tw, th);
+          ctx.drawImage(trackFrame,  bw * 0.41 - tw / 2, -th / 2, tw, th);
+        }
+        ctx.drawImage(bodyImg, -bw / 2, -bh / 2, bw, bh);
+      } else {
+        ctx.fillStyle = t.darkColor; ctx.strokeStyle = t.color; ctx.lineWidth = 2;
+        ctx.fillRect(-t.r, -t.r, t.r * 2, t.r * 2); ctx.strokeRect(-t.r, -t.r, t.r * 2, t.r * 2);
+      }
+      ctx.restore();
 
-    // CraftPix HD Rotating Turret (pivoted around cupola ring at 72% height)
-    ctx.save(); ctx.rotate(t.turretAngle + Math.PI / 2);
-    const recoilY = t.recoil;
-    if (barrelImg) {
-      const tw = barrelImg.width * t.barrelScale, th = barrelImg.height * t.barrelScale;
-      ctx.drawImage(barrelImg, -tw / 2, -th * 0.72 + recoilY, tw, th);
-    } else {
-      ctx.fillStyle = '#1e293b'; ctx.strokeStyle = t.color; ctx.lineWidth = 2;
-      ctx.fillRect(-5, -34 + recoilY, 10, 34); ctx.strokeRect(-5, -34 + recoilY, 10, 34);
+      // Rotating Turret
+      ctx.save(); ctx.rotate(t.turretAngle + Math.PI / 2);
+      const recoilY = t.recoil;
+      const pivY = t.turretPivotY || 0.72;
+      if (barrelImg) {
+        const tw = barrelImg.width * t.barrelScale, th = barrelImg.height * t.barrelScale;
+        ctx.drawImage(barrelImg, -tw / 2, -th * pivY + recoilY, tw, th);
+      } else {
+        ctx.fillStyle = '#1e293b'; ctx.strokeStyle = t.color; ctx.lineWidth = 2;
+        ctx.fillRect(-5, -34 + recoilY, 10, 34); ctx.strokeRect(-5, -34 + recoilY, 10, 34);
+      }
+      ctx.restore();
     }
-    ctx.restore();
 
     // Hit flash, Telegraph, Stealth, Shield
     if (t.hitFlash > 0) {
@@ -2489,8 +2515,10 @@
     const d = SaveManager.data;
     lobbyCoinsEl.textContent = `🪙 ${d.coins} Xu`;
     hangarCoinsEl.textContent = `🪙 ${d.coins} Xu`;
+    if (skinsCoinsEl) skinsCoinsEl.textContent = `🪙 ${d.coins} Xu`;
     lobbyStreakEl.textContent = `🔥 Chuỗi thắng: ${d.streak}`;
     tabSurvSub.textContent = d.bestWave > 0 ? `Kỷ lục: Đợt ${d.bestWave}/5` : '5 Đợt + 2 Boss';
+    renderSkinShopUI();
 
     // Ricochet unlock status
     const ricoUnlocked = SaveManager.isUnlocked('ricochet');
@@ -2517,24 +2545,64 @@
     }
   }
 
+  function renderSkinShopUI() {
+    if (!skinShopGrid) return;
+    const d = SaveManager.data;
+    const eq = SaveManager.getEquippedSkin();
+    if (navSubSkinEl) navSubSkinEl.textContent = `${eq.name} · ${d.ownedSkins.length}/${TANK_SKINS.length}`;
+    skinShopGrid.innerHTML = TANK_SKINS.map(sk => {
+      const owned = SaveManager.hasSkin(sk.id);
+      const isEq = eq.id === sk.id;
+      const canBuy = d.coins >= sk.cost;
+      const btnCls = isEq ? 'active' : (owned ? 'equip' : 'buy');
+      const btnTxt = isEq ? '✓ ĐANG TRANG BỊ' : (owned ? 'TRANG BỊ' : `🪙 MUA · ${sk.cost} Xu`);
+      return `<div class="skin-card ${isEq ? 'equipped' : ''}">
+        <span class="skin-rarity" style="color:${sk.rarityCol}">${sk.rarity}</span>
+        <div class="skin-preview-box"><canvas id="skin-prev-${sk.id}" width="78" height="78"></canvas></div>
+        <div class="skin-name">${sk.name}</div>
+        <div class="skin-src">${sk.source}</div>
+        <button class="skin-action-btn ${btnCls}" data-skin-id="${sk.id}" ${(!owned && !canBuy) ? 'disabled' : ''}>${btnTxt}</button>
+      </div>`;
+    }).join('');
+    skinShopGrid.querySelectorAll('[data-skin-id]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const sid = btn.dataset.skinId;
+        if (SaveManager.hasSkin(sid)) {
+          SaveManager.equipSkin(sid);
+          SoundFX.coin();
+        } else if (SaveManager.buySkin(sid)) {
+          SoundFX.upgrade();
+        }
+        syncWalletAndUpgradesUI();
+        syncLobbySummary();
+        renderMenuPreviews();
+      });
+    });
+    for (const sk of TANK_SKINS) {
+      drawTankIconCanvas(document.getElementById(`skin-prev-${sk.id}`), selectedTankP1, 1, -Math.PI / 6, sk);
+    }
+  }
+
   function syncLobbySummary() {
     const cls = TANK_CLASSES[selectedTankP1];
+    const eqSkin = SaveManager.getEquippedSkin();
     const mapDef = MAPS[selectedMapId];
     const fmtLbl = matchFormat > 1 ? `Bo${matchFormat}` : '1 Ván';
     tabAiSub.textContent = `${AI_PRESETS[aiDiff].label} · ${fmtLbl}`;
     tabPvpSub.textContent = Net.connected ? `BT: ${Net.role.toUpperCase()} (${Net.rttMs}ms)` : `${TANK_CLASSES[selectedTankP1].name} vs ${TANK_CLASSES[selectedTankP2].name}`;
 
     navSubTankEl.textContent = mode === 'pvp' ? `${cls.name} / ${TANK_CLASSES[selectedTankP2].name}` : cls.name;
+    if (navSubSkinEl) navSubSkinEl.textContent = `${eqSkin.name} · ${(SaveManager.data.ownedSkins || []).length}/${TANK_SKINS.length}`;
     navSubMapEl.textContent = mapDef.name;
     navSubModeEl.textContent = Net.connected ? `BT ${Net.role.toUpperCase()}` : AI_PRESETS[aiDiff].label;
 
-    lobbyTankRole.textContent = `CHIẾN XA P1 · ${cls.role.toUpperCase()}`;
+    lobbyTankRole.textContent = eqSkin.id !== 'default' ? `CHIẾN XA P1 · SKIN ${eqSkin.name.toUpperCase()}` : `CHIẾN XA P1 · ${cls.role.toUpperCase()}`;
     lobbyTankName.textContent = cls.name;
     lobbyTankSp.textContent = `★ ${cls.spDesc}`;
     lobbyBarHp.style.width = `${cls.bars.hp}%`;
     lobbyBarSpd.style.width = `${cls.bars.spd}%`;
     lobbyBarAtk.style.width = `${cls.bars.atk}%`;
-    drawTankIconCanvas(document.getElementById('lobby-tank-canvas'), selectedTankP1, 1, -Math.PI / 5);
+    drawTankIconCanvas(document.getElementById('lobby-tank-canvas'), selectedTankP1, 1, -Math.PI / 5, eqSkin);
   }
 
   function syncHangarSelectionUI() {
@@ -2547,28 +2615,36 @@
     renderMenuPreviews();
   }
 
-  function drawTankIconCanvas(cv, classId, playerId, rot = -Math.PI / 6) {
+  function drawTankIconCanvas(cv, classId, playerId, rot = -Math.PI / 6, skinOverride = null) {
     if (!cv) return;
     const c = cv.getContext('2d'), w = cv.width, h = cv.height;
     c.clearRect(0, 0, w, h);
     const cls = TANK_CLASSES[classId] || TANK_CLASSES.vanguard;
-    const skin = playerId === 1 ? cls.p1 : cls.p2;
-    const bodyImg = sprites[skin.body], barrelImg = sprites[skin.barrel], trackImg = sprites.track_a;
+    const baseSkin = playerId === 1 ? cls.p1 : cls.p2;
+    const useSk = skinOverride && skinOverride.id !== 'default' && skinOverride.body;
+    const bodyImg = sprites[useSk ? skinOverride.body : baseSkin.body];
+    const barrelImg = useSk ? (skinOverride.gun ? sprites[skinOverride.gun] : null) : sprites[baseSkin.barrel];
+    const trackImg = sprites.track_a;
+    const hasTracks = useSk ? (skinOverride.hasTracks !== false) : true;
+    const pivY = useSk ? (skinOverride.pivotY || 0.72) : 0.72;
+    const bSc = useSk ? (skinOverride.bodyScale || cls.bodyScale) : cls.bodyScale;
+    const gSc = useSk ? (skinOverride.barrelScale || cls.barrelScale) : cls.barrelScale;
+
     c.save(); c.translate(w / 2, h / 2 + 2); c.rotate(rot);
-    const scale = (w / 72) * cls.bodyScale * 0.86;
+    const scale = (w / 72) * bSc * 0.84;
     if (bodyImg) {
       const bw = bodyImg.width * scale, bh = bodyImg.height * scale;
-      if (trackImg) {
+      if (hasTracks && trackImg) {
         const tw = trackImg.width * scale * 0.92, th = trackImg.height * scale * 0.88;
         c.drawImage(trackImg, -bw * 0.41 - tw / 2, -th / 2, tw, th);
         c.drawImage(trackImg,  bw * 0.41 - tw / 2, -th / 2, tw, th);
       }
       c.drawImage(bodyImg, -bw / 2, -bh / 2, bw, bh);
-    } else { c.fillStyle = skin.dark; c.strokeStyle = skin.color; c.lineWidth = 2; c.fillRect(-14, -18, 28, 36); c.strokeRect(-14, -18, 28, 36); }
+    } else { c.fillStyle = baseSkin.dark; c.strokeStyle = baseSkin.color; c.lineWidth = 2; c.fillRect(-14, -18, 28, 36); c.strokeRect(-14, -18, 28, 36); }
     if (barrelImg) {
-      const bScale = (w / 72) * cls.barrelScale * 0.86;
+      const bScale = (w / 72) * gSc * 0.84;
       const tw = barrelImg.width * bScale, th = barrelImg.height * bScale;
-      c.drawImage(barrelImg, -tw / 2, -th * 0.72, tw, th);
+      c.drawImage(barrelImg, -tw / 2, -th * pivY, tw, th);
     }
     c.restore();
   }
@@ -2618,8 +2694,9 @@
       drawTankIconCanvas(document.getElementById(`preview-${id}`), id, hangarEditingPlayer);
     }
     for (const id of Object.keys(MAPS)) drawMapThumb(document.getElementById(`thumb-${id}`), id);
+    renderSkinShopUI();
     syncLobbySummary();
-    if (tanks.length >= 1) drawTankIconCanvas(document.getElementById('hud-p1-icon'), tanks[0].classId, 1);
+    if (tanks.length >= 1) drawTankIconCanvas(document.getElementById('hud-p1-icon'), tanks[0].classId, 1, -Math.PI / 6, SaveManager.getEquippedSkin());
     const enemyIconTank = mode === '2v2' ? tanks[2] : tanks[1];
     if (enemyIconTank && mode !== 'survival') drawTankIconCanvas(document.getElementById('hud-p2-icon'), enemyIconTank.classId, 2);
   }

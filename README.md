@@ -16,7 +16,7 @@
 
 ## Tính năng nổi bật
 
-- **4 Lớp Chiến Xa** (`Vanguard`, `Striker`, `Titan`, `Ricochet` bắn đạn nảy tường) cùng hệ thống **Xu, Nâng cấp Xưởng Xe** và **5 Thành Tựu Thưởng Xu** lưu cục bộ.
+- **4 Lớp Chiến Xa & 10 Skin HD Sưu Tầm** (`Vanguard`, `Striker`, `Titan`, `Ricochet`) cùng **Kho Skin mua bằng Xu** (*Huyết Long Đỏ*, *Bóng Ma Cyber*, *Panzer IV*, *Mãnh Hổ Tiger-II*, *Pháo Đài KV-2*, *Siêu Tăng Bắc Cực E-100*, *Song Nòng Thép*, *Chiến Xa Bay Sci-Fi*), **Nâng cấp Xưởng Xe** và **5 Thành Tựu Thưởng Xu** lưu cục bộ.
 - **5 Bản Đồ Chiến Thuật** (*Thảo Nguyên Chiến Trận*, *Hẻm Núi Sa Mạc*, *Đấu Trường Cyber*, *❄️ Bắc Cực Băng Giá* với mặt băng trượt drift, *🌋 Pháo Đài Dung Nham* với 2 cổng dịch chuyển tức thời) cùng bụi cây ẩn nấp, bệ tăng tốc, rào chắn phá hủy được và thùng xăng nổ lan.
 - **Máy Bay Thả Hòm Quà Tiếp Tế (Air-Drop)**: Thả dù ngẫu nhiên 5 siêu kỹ năng (*Đạn 3 Tia*, *Liên Thanh Max*, *Đạn Xuyên Tốc Độ*, *Pháo Đài Bất Tử*, *Đạn Nổ Xuyên Giáp*) — 100% đạn bay thẳng công bằng để né tránh.
 - **4 Chế Độ Chơi**:

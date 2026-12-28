@@ -25,3 +25,8 @@ HD 2D Assets Credits & Open Licenses
 
 6. Props, Barrels, Crates, Barricades, Trees & Sandbags:
    - Author: Kenney (Top-Down Tanks Redux, assets/kenney/) — CC0 1.0 Universal
+
+7. Additional Purchasable Tank Skins:
+   - WW2 Legendary Tanks (Tiger-II, E-100 Winter Camo, KV-2): "Tank Pack - Bleed's Game Art" (https://opengameart.org/content/tank-pack-bleeds-game-art) — CC-BY 3.0
+   - Panzer IV Military Tank: "FreeArt - topdown extras tank" by looneybits (https://opengameart.org/content/freeart-topdown-extras-tank) — CC0
+   - Sci-Fi Hover Tank: "Sci-fi hover tank" (https://opengameart.org/content/sci-fi-hover-tank) — CC0
