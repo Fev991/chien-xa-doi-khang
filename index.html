@@ -3,6 +3,17 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#070c16">
+<meta name="description" content="Chiến Xa Đối Kháng — Game bắn xe tăng chiến thuật 2D với 4 lớp chiến xa, 3 bản đồ, máy bay thả hòm quà, chế độ Sinh Tồn Đánh Boss và đấu 1v1 Online / Bluetooth.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Chiến Xa Đối Kháng — Tactical Tank Arena">
+<meta property="og:description" content="4 lớp chiến xa, 3 bản đồ, Hòm Quà Máy Bay, Sinh Tồn Đánh Boss & Đấu 1v1 Online/Bluetooth miễn phí!">
+<meta property="og:url" content="https://fev991.github.io/chien-xa-doi-khang/">
+<meta property="og:image" content="https://fev991.github.io/chien-xa-doi-khang/assets/icon-512.png">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/png" href="./assets/icon-512.png">
+<link rel="apple-touch-icon" href="./assets/icon-512.png">
+<link rel="manifest" href="./manifest.json">
 <title>Chiến Xa Đối Kháng — Tactical Tank Arena</title>
 <style>
   :root {
@@ -608,6 +619,7 @@
         <button id="btn-hud-toggle" class="hud-btn">Ẩn nút</button>
         <button id="btn-sound" class="hud-btn">🔊</button>
         <button id="btn-bgm" class="hud-btn" title="Bật/Tắt nhạc nền">🎵</button>
+        <button id="btn-hud-fs" class="hud-btn" title="Toàn màn hình">⛶</button>
         <button id="btn-pause" class="hud-btn">Tạm dừng</button>
       </div>
     </div>
@@ -680,7 +692,9 @@
           <div class="wallet-row">
             <span class="wallet-pill" id="lobby-coins">🪙 120 Xu</span>
             <span class="wallet-pill streak" id="lobby-streak">🔥 Chuỗi thắng: 0</span>
-            <button class="wallet-pill bt-live" data-goto="settings" id="lobby-bt-badge">📡 BT: Chưa nối</button>
+            <button class="wallet-pill bt-live" data-goto="settings" id="lobby-bt-badge">📡 Chưa nối</button>
+            <a id="btn-dl-apk" class="wallet-pill" style="text-decoration:none;background:rgba(16,185,129,0.16);border-color:rgba(16,185,129,0.5);color:#a7f3d0;" href="https://github.com/Fev991/chien-xa-doi-khang/releases/latest" target="_blank" rel="noopener">📱 Tải APK</a>
+            <button id="btn-fullscreen" class="hud-btn" title="Toàn màn hình" style="padding:5px 9px;border-radius:999px;">⛶</button>
           </div>
         </div>
 
@@ -690,7 +704,7 @@
           <button class="mode-tab" data-mode="pvp">📡 1v1 PvP / Bluetooth<small id="tab-pvp-sub">2 người / 2 máy</small></button>
         </div>
         <div id="pvp-quick-tip" style="display:none;margin:-6px 0 12px 0;padding:7px 11px;border-radius:8px;background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.3);font-size:11.5px;color:#bae6fd;text-align:left;">
-          <b>Cách đấu 1v1:</b> Bấm <b>VÀO TRẬN NGAY</b> để đấu 2 người trên 1 máy (P1: WASD+F · P2: Mũi tên+L), hoặc bấm <b style="text-decoration:underline;cursor:pointer;" data-goto="settings">Cài Đặt & Bluetooth</b> để ghép 2 điện thoại Android!
+          <b>Cách đấu 1v1:</b> Bấm <b>VÀO TRẬN NGAY</b> để chơi 2 người trên 1 máy (P1: WASD+F · P2: Mũi tên+L), hoặc bấm <b style="text-decoration:underline;cursor:pointer;" data-goto="settings">Cài Đặt & 1v1 Online/Bluetooth</b> để tạo mã phòng chơi từ xa hoặc ghép Bluetooth!
         </div>
 
         <div class="showcase-stage">
@@ -872,6 +886,20 @@
               <button id="menu-sound-toggle" class="toggle-chip on"><span>🔊 Hiệu ứng SFX</span><span id="menu-sound-val">BẬT</span></button>
               <button id="menu-bgm-toggle" class="toggle-chip"><span>🎵 Nhạc nền Arcade</span><span id="menu-bgm-val">TẮT</span></button>
             </div>
+          </div>
+        </div>
+
+        <!-- ONLINE 1v1 ROOM CODE (WebRTC P2P — Works across Web & Android APK!) -->
+        <div class="bt-panel" style="background:rgba(99,102,241,0.09);border-color:rgba(129,140,248,0.4);">
+          <div class="section-label" style="color:#c7d2fe;">🌐 Đấu 1v1 Online Qua Mã Phòng (Chơi từ xa — Web & APK)</div>
+          <div class="ota-row" style="margin:6px 0;">
+            <button class="bt-btn" id="btn-online-host" style="border-color:rgba(129,140,248,0.6);background:rgba(99,102,241,0.2);color:#e0e7ff;">🌐 Tạo Phòng Online</button>
+            <input id="online-room-input" class="ota-input" style="max-width:130px;min-width:100px;text-transform:uppercase;text-align:center;font-weight:900;letter-spacing:2px;" maxlength="6" placeholder="MÃ PHÒNG">
+            <button class="bt-btn" id="btn-online-join" style="border-color:rgba(56,189,248,0.6);">🔗 Vào Phòng</button>
+            <button class="bt-btn" id="btn-online-copy" style="display:none;border-color:rgba(245,158,11,0.6);color:#fde68a;">📋 Copy mã</button>
+          </div>
+          <div class="bt-status-line" id="online-status-line" style="color:#c7d2fe;">
+            <b>Online P2P:</b> Tạo phòng để nhận mã 4 ký tự và gửi bạn bè (chơi trực tiếp không cần server).
           </div>
         </div>
 

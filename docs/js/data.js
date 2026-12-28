@@ -224,7 +224,18 @@
     bestWave: 0,
     cratesCollected: 0,
     unlockedTanks: ['vanguard', 'striker', 'titan'],
-    upgrades: { armor: 0, firepower: 0, reload: 0 }
+    upgrades: { armor: 0, firepower: 0, reload: 0 },
+    prefs: {
+      tankP1: 'vanguard',
+      tankP2: 'titan',
+      mapId: 'grassland',
+      aiDiff: 'normal',
+      matchFormat: 3,
+      aimMode: 'smart',
+      autoFire: false,
+      sfxEnabled: true,
+      bgmEnabled: false
+    }
   };
 
   const SaveManager = {
@@ -236,10 +247,16 @@
           const parsed = JSON.parse(raw);
           this.data = Object.assign(JSON.parse(JSON.stringify(DEFAULT_SAVE)), parsed);
           this.data.upgrades = Object.assign({ armor: 0, firepower: 0, reload: 0 }, parsed.upgrades || {});
+          this.data.prefs = Object.assign(JSON.parse(JSON.stringify(DEFAULT_SAVE.prefs)), parsed.prefs || {});
           if (!Array.isArray(this.data.unlockedTanks)) this.data.unlockedTanks = ['vanguard', 'striker', 'titan'];
         }
       } catch (_) {}
       return this.data;
+    },
+    setPref(key, val) {
+      if (!this.data.prefs) this.data.prefs = Object.assign({}, DEFAULT_SAVE.prefs);
+      this.data.prefs[key] = val;
+      this.save();
     },
     save() {
       try { localStorage.setItem(SAVE_KEY, JSON.stringify(this.data)); } catch (_) {}

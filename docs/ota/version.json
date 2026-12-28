@@ -1,9 +1,9 @@
 {
-  "version": "1.1.0",
-  "build": 2,
+  "version": "1.1.1",
+  "build": 3,
   "minApkVersion": 1,
   "bundleUrl": "bundle.zip",
-  "bundleSizeKB": 142.8,
-  "notes": "Fix HUD không che map, 100% đạn bay thẳng, Bluetooth 1v1 & OTA Auto-Update",
-  "updatedAt": "2026-12-28T10:12:43.385Z"
+  "bundleSizeKB": 222,
+  "notes": "Online 1v1 Mã Phòng (WebRTC), PWA, lưu cài đặt, Fullscreen & nút tải APK",
+  "updatedAt": "2026-12-28T10:48:03.193Z"
 }

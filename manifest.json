@@ -1,0 +1,18 @@
+{
+  "name": "Chiến Xa Đối Kháng — Tactical Tank Arena",
+  "short_name": "Chiến Xa",
+  "description": "Game bắn xe tăng chiến thuật 2D — 1P vs AI, Sinh Tồn Đánh Boss, 1v1 Online & Bluetooth",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#070c16",
+  "theme_color": "#070c16",
+  "icons": [
+    {
+      "src": "./assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

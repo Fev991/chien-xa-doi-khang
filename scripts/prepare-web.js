@@ -22,6 +22,7 @@ fs.rmSync(outDir, { recursive: true, force: true });
 fs.mkdirSync(outDir, { recursive: true });
 
 copyRecursive(path.join(root, 'index.html'), path.join(outDir, 'index.html'));
+copyRecursive(path.join(root, 'manifest.json'), path.join(outDir, 'manifest.json'));
 copyRecursive(path.join(root, 'ota-config.json'), path.join(outDir, 'ota-config.json'));
 copyRecursive(path.join(root, 'js'), path.join(outDir, 'js'));
 copyRecursive(path.join(root, 'assets'), path.join(outDir, 'assets'));

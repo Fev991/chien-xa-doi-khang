@@ -56,6 +56,9 @@
     _bleTxChar: null,
     _bleWriteQueue: Promise.resolve(),
     _tabChannel: null,
+    _rtcPeer: null,
+    _rtcConn: null,
+    roomCode: '',
     _pingTimer: null,
 
     setRole(newRole) {
@@ -111,6 +114,11 @@
       // 3. Local 2-Tab BroadcastChannel transport
       if (this.transport === 'tab' && this._tabChannel) {
         try { this._tabChannel.postMessage(framed); } catch (_) {}
+      }
+
+      // 4. Online WebRTC P2P Room transport (PeerJS)
+      if (this.transport === 'webrtc' && this._rtcConn && this._rtcConn.open) {
+        try { this._rtcConn.send(framed); } catch (_) {}
       }
     },
 
@@ -368,17 +376,146 @@
       return { ok: true, msg: `Đã mở cầu nối 2 Tab (${this.role.toUpperCase()}). Mở thêm 1 tab nữa để đấu 1v1 trực tiếp!` };
     },
 
+    // ================= ONLINE 1v1 ROOM CODE (WebRTC P2P via PeerJS) =================
+    _loadPeerJS() {
+      if (typeof global.Peer === 'function') return Promise.resolve();
+      return new Promise((resolve, reject) => {
+        const sc = document.createElement('script');
+        sc.src = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
+        sc.async = true;
+        sc.onload = () => typeof global.Peer === 'function' ? resolve() : reject(new Error('PeerJS không tải được'));
+        sc.onerror = () => reject(new Error('Không có mạng để tải kết nối Online WebRTC'));
+        document.head.appendChild(sc);
+      });
+    },
+
+    _genRoomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let code = '';
+      for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
+      return code;
+    },
+
+    _bindRtcConn(conn, peerLabel) {
+      this._rtcConn = conn;
+      conn.on('open', () => {
+        this.connected = true;
+        this.transport = 'webrtc';
+        this.peerName = peerLabel;
+        this._startPingLoop();
+        this.sendPacket({ t: 'hello', role: this.role, name: this.role === 'host' ? `Host #${this.roomCode}` : `Client #${this.roomCode}` });
+        this._notifyStatus();
+      });
+      conn.on('data', data => {
+        if (typeof data === 'string') this.feedRawChunk(data);
+      });
+      conn.on('close', () => this.disconnect());
+      conn.on('error', () => this.disconnect());
+    },
+
+    async hostOnlineRoom(onProgress) {
+      this.disconnect();
+      try {
+        if (onProgress) onProgress('Đang khởi tạo kết nối Online...');
+        await this._loadPeerJS();
+      } catch (e) {
+        return { ok: false, msg: e.message || 'Lỗi tải module Online.' };
+      }
+
+      const code = this._genRoomCode();
+      const peerId = `tankarena-room-${code}`;
+      this.role = 'host';
+      this.roomCode = code;
+      this.transport = 'webrtc';
+
+      return new Promise(resolve => {
+        const peer = new global.Peer(peerId);
+        this._rtcPeer = peer;
+        let settled = false;
+
+        peer.on('open', () => {
+          if (!settled) {
+            settled = true;
+            this._notifyStatus();
+            resolve({ ok: true, code, msg: `Đã tạo phòng ${code}! Gửi mã này cho bạn bè để vào đấu 1v1.` });
+          }
+        });
+        peer.on('connection', conn => {
+          this._bindRtcConn(conn, `Đối thủ (${code})`);
+        });
+        peer.on('error', err => {
+          const msg = err && err.type === 'unavailable-id'
+            ? 'Mã phòng bị trùng, vui lòng bấm Tạo Phòng lại.'
+            : 'Lỗi kết nối phòng Online (kiểm tra mạng).';
+          if (!settled) { settled = true; this.disconnect(); resolve({ ok: false, msg }); }
+        });
+      });
+    },
+
+    async joinOnlineRoom(rawCode, onProgress) {
+      const code = String(rawCode || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (code.length < 3) return { ok: false, msg: 'Vui lòng nhập mã phòng hợp lệ (4 ký tự).' };
+
+      this.disconnect();
+      try {
+        if (onProgress) onProgress(`Đang kết nối vào phòng ${code}...`);
+        await this._loadPeerJS();
+      } catch (e) {
+        return { ok: false, msg: e.message || 'Lỗi tải module Online.' };
+      }
+
+      this.role = 'client';
+      this.roomCode = code;
+      this.transport = 'webrtc';
+
+      return new Promise(resolve => {
+        const peer = new global.Peer();
+        this._rtcPeer = peer;
+        let settled = false;
+        const timeout = setTimeout(() => {
+          if (!settled) {
+            settled = true;
+            this.disconnect();
+            resolve({ ok: false, msg: `Không tìm thấy phòng ${code}. Hãy kiểm tra lại mã phòng!` });
+          }
+        }, 10000);
+
+        peer.on('open', () => {
+          const conn = peer.connect(`tankarena-room-${code}`, { reliable: true });
+          this._bindRtcConn(conn, `Host (${code})`);
+          conn.on('open', () => {
+            if (!settled) {
+              settled = true;
+              clearTimeout(timeout);
+              resolve({ ok: true, code, msg: `Đã vào phòng ${code}! Chờ Chủ phòng bấm VÀO TRẬN NGAY.` });
+            }
+          });
+        });
+        peer.on('error', () => {
+          if (!settled) {
+            settled = true;
+            clearTimeout(timeout);
+            this.disconnect();
+            resolve({ ok: false, msg: `Không thể kết nối vào phòng ${code}.` });
+          }
+        });
+      });
+    },
+
     disconnect() {
       this._stopPingLoop();
       if (global.AndroidTankBT && typeof global.AndroidTankBT.disconnect === 'function') {
         try { global.AndroidTankBT.disconnect(); } catch (_) {}
       }
       if (this._tabChannel) { try { this._tabChannel.close(); } catch (_) {} this._tabChannel = null; }
+      if (this._rtcConn) { try { this._rtcConn.close(); } catch (_) {} this._rtcConn = null; }
+      if (this._rtcPeer) { try { this._rtcPeer.destroy(); } catch (_) {} this._rtcPeer = null; }
       if (this._bleDevice && this._bleDevice.gatt && this._bleDevice.gatt.connected) {
         try { this._bleDevice.gatt.disconnect(); } catch (_) {}
       }
       this._bleDevice = null;
       this._bleTxChar = null;
+      this.roomCode = '';
       this.connected = false;
       this.transport = 'none';
       this.peerName = '';

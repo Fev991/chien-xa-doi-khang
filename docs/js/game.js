@@ -112,17 +112,20 @@
     p2: { special: document.getElementById('p2-cd-sp'), dash: document.getElementById('p2-cd-dash'), shield: document.getElementById('p2-cd-shield') }
   };
 
-  // ================= STATE =================
+  // ================= STATE (Initialized from saved preferences) =================
+  const savedPrefs = SaveManager.data.prefs || {};
   let mode = 'ai';          // 'ai' | 'survival' | 'pvp'
-  let aiDiff = 'normal';
-  let matchFormat = 3;
-  let selectedMapId = 'grassland';
-  let selectedTankP1 = 'vanguard';
-  let selectedTankP2 = 'titan';
+  let aiDiff = AI_PRESETS[savedPrefs.aiDiff] ? savedPrefs.aiDiff : 'normal';
+  let matchFormat = savedPrefs.matchFormat === 1 ? 1 : 3;
+  let selectedMapId = MAPS[savedPrefs.mapId] ? savedPrefs.mapId : 'grassland';
+  let selectedTankP1 = (TANK_CLASSES[savedPrefs.tankP1] && SaveManager.isUnlocked(savedPrefs.tankP1)) ? savedPrefs.tankP1 : 'vanguard';
+  let selectedTankP2 = (TANK_CLASSES[savedPrefs.tankP2] && SaveManager.isUnlocked(savedPrefs.tankP2)) ? savedPrefs.tankP2 : 'titan';
   let hangarEditingPlayer = 1;
-  let aimMode = 'smart';
-  let autoFireEnabled = false;
+  let aimMode = ['smart', 'auto', 'manual'].includes(savedPrefs.aimMode) ? savedPrefs.aimMode : 'smart';
+  let autoFireEnabled = !!savedPrefs.autoFire;
   let hudControlsVisible = true;
+  if (typeof savedPrefs.sfxEnabled === 'boolean') SoundFX.sfxEnabled = savedPrefs.sfxEnabled;
+  if (savedPrefs.bgmEnabled) SoundFX.setBGM(true);
 
   let phase = 'menu'; // 'menu' | 'countdown' | 'playing' | 'paused' | 'round_pause' | 'over'
   let countdownTimer = 0;
@@ -2469,8 +2472,8 @@
         SoundFX.playTone(180, 120, 0.14, 'sawtooth', 0.08);
         return;
       }
-      if (hangarEditingPlayer === 1) selectedTankP1 = id;
-      else selectedTankP2 = id;
+      if (hangarEditingPlayer === 1) { selectedTankP1 = id; SaveManager.setPref('tankP1', id); }
+      else { selectedTankP2 = id; SaveManager.setPref('tankP2', id); }
       syncHangarSelectionUI();
     });
   });
@@ -2487,6 +2490,7 @@
   document.querySelectorAll('[data-map]').forEach(card => {
     card.addEventListener('click', () => {
       selectedMapId = card.dataset.map;
+      SaveManager.setPref('mapId', selectedMapId);
       document.querySelectorAll('[data-map]').forEach(c => c.classList.toggle('selected', c === card));
       buildArena(); syncLobbySummary();
     });
@@ -2495,6 +2499,7 @@
   document.querySelectorAll('[data-diff]').forEach(btn => {
     btn.addEventListener('click', () => {
       aiDiff = btn.dataset.diff;
+      SaveManager.setPref('aiDiff', aiDiff);
       document.querySelectorAll('[data-diff]').forEach(b => b.classList.toggle('selected', b === btn));
       syncLobbySummary();
     });
@@ -2503,6 +2508,7 @@
   document.querySelectorAll('[data-format]').forEach(btn => {
     btn.addEventListener('click', () => {
       matchFormat = Number(btn.dataset.format);
+      SaveManager.setPref('matchFormat', matchFormat);
       document.querySelectorAll('[data-format]').forEach(b => b.classList.toggle('selected', b === btn));
       syncLobbySummary();
     });
@@ -2531,10 +2537,74 @@
     menuBgmToggle.classList.toggle('on', SoundFX.bgmEnabled);
   }
 
-  function cycleAim() { aimMode = aimMode === 'smart' ? 'auto' : (aimMode === 'auto' ? 'manual' : 'smart'); syncSettingsUI(); }
-  function toggleAutoFire() { autoFireEnabled = !autoFireEnabled; syncSettingsUI(); }
-  function toggleSound() { SoundFX.sfxEnabled = !SoundFX.sfxEnabled; syncSettingsUI(); }
-  function toggleBgm() { SoundFX.setBGM(!SoundFX.bgmEnabled); syncSettingsUI(); }
+  function cycleAim() { aimMode = aimMode === 'smart' ? 'auto' : (aimMode === 'auto' ? 'manual' : 'smart'); SaveManager.setPref('aimMode', aimMode); syncSettingsUI(); }
+  function toggleAutoFire() { autoFireEnabled = !autoFireEnabled; SaveManager.setPref('autoFire', autoFireEnabled); syncSettingsUI(); }
+  function toggleSound() { SoundFX.sfxEnabled = !SoundFX.sfxEnabled; SaveManager.setPref('sfxEnabled', SoundFX.sfxEnabled); syncSettingsUI(); }
+  function toggleBgm() { SoundFX.setBGM(!SoundFX.bgmEnabled); SaveManager.setPref('bgmEnabled', SoundFX.bgmEnabled); syncSettingsUI(); }
+
+  // Fullscreen & Web-only APK Download link
+  function toggleFullscreen() {
+    try {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+      else document.exitFullscreen();
+    } catch (_) {}
+  }
+  const btnFs = document.getElementById('btn-fullscreen');
+  const btnHudFs = document.getElementById('btn-hud-fs');
+  const btnDlApk = document.getElementById('btn-dl-apk');
+  if (btnFs) btnFs.addEventListener('click', toggleFullscreen);
+  if (btnHudFs) btnHudFs.addEventListener('click', toggleFullscreen);
+  if (Net.hasNativeAndroidBT() || (window.AndroidTankOTA && typeof window.AndroidTankOTA.checkAndUpdate === 'function')) {
+    if (btnDlApk) btnDlApk.style.display = 'none';
+    if (btnFs) btnFs.style.display = 'none';
+    if (btnHudFs) btnHudFs.style.display = 'none';
+  }
+
+  // Online 1v1 Room Code (WebRTC P2P) wiring
+  const onlineRoomInput = document.getElementById('online-room-input');
+  const onlineStatusEl = document.getElementById('online-status-line');
+  const btnOnlineCopy = document.getElementById('btn-online-copy');
+  const btnOnlineHost = document.getElementById('btn-online-host');
+  const btnOnlineJoin = document.getElementById('btn-online-join');
+
+  function selectPvpModeUI() {
+    mode = 'pvp';
+    document.querySelectorAll('.mode-tab').forEach(t => t.classList.toggle('selected', t.dataset.mode === 'pvp'));
+    if (pvpQuickTip) pvpQuickTip.style.display = 'block';
+    syncLobbySummary();
+  }
+
+  if (btnOnlineHost) {
+    btnOnlineHost.addEventListener('click', async () => {
+      selectPvpModeUI();
+      onlineStatusEl.innerHTML = '<b>Online P2P:</b> Đang khởi tạo phòng...';
+      const res = await Net.hostOnlineRoom(msg => { onlineStatusEl.innerHTML = `<b>Online P2P:</b> ${msg}`; });
+      if (res.ok) {
+        onlineRoomInput.value = res.code;
+        btnOnlineCopy.style.display = 'inline-block';
+        onlineStatusEl.innerHTML = `<b>Phòng ${res.code} đã sẵn sàng!</b> Gửi mã <b>${res.code}</b> cho bạn bè rồi quay về Sảnh bấm <b>VÀO TRẬN NGAY</b> khi họ vào.`;
+      } else {
+        onlineStatusEl.innerHTML = `<b>Online P2P:</b> ${res.msg}`;
+      }
+    });
+  }
+  if (btnOnlineJoin) {
+    btnOnlineJoin.addEventListener('click', async () => {
+      selectPvpModeUI();
+      const code = onlineRoomInput ? onlineRoomInput.value : '';
+      onlineStatusEl.innerHTML = '<b>Online P2P:</b> Đang kết nối phòng...';
+      const res = await Net.joinOnlineRoom(code, msg => { onlineStatusEl.innerHTML = `<b>Online P2P:</b> ${msg}`; });
+      onlineStatusEl.innerHTML = `<b>Online P2P:</b> ${res.msg}`;
+    });
+  }
+  if (btnOnlineCopy) {
+    btnOnlineCopy.addEventListener('click', () => {
+      const code = Net.roomCode || (onlineRoomInput && onlineRoomInput.value) || '';
+      if (!code) return;
+      try { navigator.clipboard.writeText(code); } catch (_) {}
+      onlineStatusEl.innerHTML = `<b>Online P2P:</b> Đã copy mã phòng <b>${code}</b>! Gửi cho bạn bè để cùng vào đấu 1v1.`;
+    });
+  }
 
   btnAimMode.addEventListener('click', cycleAim); menuAimToggle.addEventListener('click', cycleAim);
   btnAutoFire.addEventListener('click', toggleAutoFire); menuAutofireToggle.addEventListener('click', toggleAutoFire);
@@ -2624,8 +2694,12 @@
   });
 
   // ================= BOOT =================
+  document.querySelectorAll('[data-map]').forEach(c => c.classList.toggle('selected', c.dataset.map === selectedMapId));
+  document.querySelectorAll('[data-diff]').forEach(b => b.classList.toggle('selected', b.dataset.diff === aiDiff));
+  document.querySelectorAll('[data-format]').forEach(b => b.classList.toggle('selected', Number(b.dataset.format) === matchFormat));
   syncSettingsUI();
   syncWalletAndUpgradesUI();
+  syncHangarSelectionUI();
   resetRound();
   renderMenuPreviews();
   loadSprites(() => { buildArenaBackground(MAPS[selectedMapId]); renderMenuPreviews(); });
