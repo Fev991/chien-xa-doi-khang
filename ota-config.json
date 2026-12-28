@@ -1,0 +1,7 @@
+{
+  "version": "1.1.0",
+  "build": 2,
+  "minApkVersion": 1,
+  "manifestUrl": "https://fev991.github.io/chien-xa-doi-khang/ota/version.json",
+  "notes": "Fix HUD không che map, 100% đạn bay thẳng, Bluetooth 1v1 & OTA Auto-Update"
+}

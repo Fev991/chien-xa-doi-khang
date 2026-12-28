@@ -1,0 +1,16 @@
+{
+  "name": "chien-xa-doi-khang",
+  "version": "1.1.0",
+  "description": "Chiến Xa Đối Kháng — Tactical Tank Arena (Android APK + Bluetooth 1v1 + OTA Live Update)",
+  "scripts": {
+    "prepare-web": "node scripts/prepare-web.js",
+    "sync": "npm run prepare-web && npx cap sync android",
+    "ota:build": "node scripts/build-ota.js",
+    "ota:bump": "node scripts/build-ota.js --bump"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.3.0",
+    "@capacitor/cli": "^8.3.0",
+    "@capacitor/core": "^8.3.0"
+  }
+}

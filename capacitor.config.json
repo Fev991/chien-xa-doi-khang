@@ -1,0 +1,8 @@
+{
+  "appId": "com.ducchi.tankarena",
+  "appName": "Chiến Xa Đối Kháng",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#070c16"
+  }
+}

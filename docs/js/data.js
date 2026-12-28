@@ -1,0 +1,287 @@
+(function (global) {
+  'use strict';
+
+  const WORLD_W = 1600;
+  const WORLD_H = 900;
+  const CELL = 40;
+  const GRID_COLS = Math.ceil(WORLD_W / CELL);
+  const GRID_ROWS = Math.ceil(WORLD_H / CELL);
+
+  const ASSET_BASE = './assets/kenney/';
+  const SPRITE_LIST = [
+    'tankBody_blue_outline', 'tankBlue_barrel2_outline', 'tankBlue_barrel1_outline', 'tankBlue_barrel3_outline',
+    'tankBody_red_outline', 'tankRed_barrel2_outline', 'tankRed_barrel1_outline', 'tankRed_barrel3_outline',
+    'tankBody_green_outline', 'tankGreen_barrel3_outline',
+    'tankBody_sand_outline', 'tankSand_barrel3_outline', 'tankSand_barrel2_outline',
+    'tankBody_dark_outline', 'tankBody_darkLarge_outline', 'tankDark_barrel3_outline', 'tankDark_barrel2_outline',
+    'tankBody_bigRed_outline', 'specialBarrel5_outline', 'tankBody_huge_outline',
+    'bulletBlue2_outline', 'bulletRed2_outline', 'bulletGreen2_outline', 'bulletSand2_outline', 'bulletDark2_outline',
+    'shotOrange', 'shotLarge',
+    'explosion1', 'explosion2', 'explosion3', 'explosion4', 'explosion5',
+    'explosionSmoke1', 'explosionSmoke2', 'explosionSmoke3', 'explosionSmoke4', 'explosionSmoke5',
+    'tileGrass1', 'tileGrass2', 'tileGrass_roadEast', 'tileGrass_roadNorth', 'tileGrass_roadCrossingRound',
+    'tileSand1', 'tileSand2', 'tileSand_roadEast', 'tileSand_roadNorth', 'tileSand_roadCrossing',
+    'crateMetal', 'crateWood', 'barricadeMetal', 'barricadeWood',
+    'sandbagBrown', 'sandbagBeige',
+    'treeGreen_large', 'treeGreen_small', 'treeBrown_large', 'treeBrown_small',
+    'barrelRed_top', 'barrelRust_top', 'oilSpill_large', 'tracksDouble'
+  ];
+
+  // 5 Special Air-Drop Power-Ups (100% straight-line skill projectiles — fair to dodge!)
+  const AIRDROP_SKILLS = [
+    { id: 'triple',    icon: '🔥', name: 'ĐẠN 3 TIA',         short: '3 TIA',      dur: 9.0, color: '#fb923c' },
+    { id: 'overdrive', icon: '⚡', name: 'LIÊN THANH MAX',    short: 'SIÊU TỐC',   dur: 8.5, color: '#facc15' },
+    { id: 'pierce',    icon: '💠', name: 'ĐẠN XUYÊN TỐC ĐỘ',  short: 'XUYÊN TỐC',  dur: 9.0, color: '#38bdf8' },
+    { id: 'fortress',  icon: '🛡️', name: 'PHÁO ĐÀI BẤT TỬ',   short: 'SIÊU KHIÊN', dur: 6.0, color: '#818cf8' },
+    { id: 'nuke',      icon: '💥', name: 'ĐẠN NỔ XUYÊN GIÁP', short: 'ĐẠN NỔ',     dur: 8.0, color: '#f43f5e' }
+  ];
+
+  // 4 Distinct Tank Classes (Vanguard, Striker, Titan, Ricochet)
+  const TANK_CLASSES = {
+    vanguard: {
+      id: 'vanguard', name: 'VANGUARD', role: 'Cân bằng', cost: 0,
+      spDesc: 'Đạn Plasma tốc độ cao, nổ lan 82px',
+      bars: { hp: 74, spd: 76, atk: 75 },
+      hp: 115, speed: 280, r: 25,
+      fireCd: 0.34, specialCd: 4.2, dashCd: 2.8, shieldCd: 6.5,
+      dmg: 13, specialDmg: 28, specialSplash: 82, specialType: 'plasma',
+      bulletSpeed: 690, specialSpeed: 850, bounces: 0, specialBounces: 0,
+      bodyScale: 0.62, barrelScale: 0.64,
+      p1: { body: 'tankBody_blue_outline', barrel: 'tankBlue_barrel2_outline', bullet: 'bulletBlue2_outline', color: '#38bdf8', dark: '#0369a1' },
+      p2: { body: 'tankBody_red_outline',  barrel: 'tankRed_barrel2_outline',  bullet: 'bulletRed2_outline',  color: '#f97316', dark: '#9a3412' }
+    },
+    striker: {
+      id: 'striker', name: 'STRIKER', role: 'Cơ động', cost: 0,
+      spDesc: 'Xả chùm 3 đạn quạt, cơ động né đạn',
+      bars: { hp: 60, spd: 96, atk: 72 },
+      hp: 98, speed: 332, r: 23,
+      fireCd: 0.24, specialCd: 3.8, dashCd: 2.3, shieldCd: 6.5,
+      dmg: 10, specialDmg: 15, specialSplash: 48, specialType: 'fan3',
+      bulletSpeed: 745, specialSpeed: 790, bounces: 0, specialBounces: 0,
+      bodyScale: 0.58, barrelScale: 0.62,
+      p1: { body: 'tankBody_green_outline', barrel: 'tankGreen_barrel3_outline', bullet: 'bulletGreen2_outline', color: '#10b981', dark: '#047857' },
+      p2: { body: 'tankBody_sand_outline',  barrel: 'tankSand_barrel3_outline',  bullet: 'bulletSand2_outline',  color: '#f59e0b', dark: '#b45309' }
+    },
+    titan: {
+      id: 'titan', name: 'TITAN', role: 'Hạng nặng', cost: 0,
+      spDesc: 'Pháo công phá hạng nặng nổ rộng 112px',
+      bars: { hp: 100, spd: 62, atk: 98 },
+      hp: 150, speed: 240, r: 28,
+      fireCd: 0.48, specialCd: 4.8, dashCd: 3.4, shieldCd: 6.0,
+      dmg: 20, specialDmg: 38, specialSplash: 112, specialType: 'heavy',
+      bulletSpeed: 645, specialSpeed: 765, bounces: 0, specialBounces: 0,
+      bodyScale: 0.56, barrelScale: 0.68,
+      p1: { body: 'tankBody_darkLarge_outline', barrel: 'tankDark_barrel3_outline', bullet: 'bulletDark2_outline', color: '#7dd3fc', dark: '#334155' },
+      p2: { body: 'tankBody_bigRed_outline',    barrel: 'specialBarrel5_outline',   bullet: 'bulletRed2_outline',  color: '#ef4444', dark: '#7f1d1d' }
+    },
+    ricochet: {
+      id: 'ricochet', name: 'RICOCHET', role: 'Bắn nảy', cost: 100,
+      spDesc: 'Đạn nảy tường 2 lần + Siêu tia nảy 4 lần!',
+      bars: { hp: 68, spd: 86, atk: 88 },
+      hp: 105, speed: 302, r: 24,
+      fireCd: 0.36, specialCd: 4.0, dashCd: 2.6, shieldCd: 6.5,
+      dmg: 15, specialDmg: 26, specialSplash: 56, specialType: 'ricochet_burst',
+      bulletSpeed: 790, specialSpeed: 910, bounces: 2, specialBounces: 4,
+      bodyScale: 0.61, barrelScale: 0.64,
+      p1: { body: 'tankBody_dark_outline', barrel: 'tankBlue_barrel1_outline', bullet: 'bulletBlue2_outline', color: '#22d3ee', dark: '#155e75' },
+      p2: { body: 'tankBody_sand_outline', barrel: 'tankRed_barrel1_outline',  bullet: 'bulletRed2_outline',  color: '#fb7185', dark: '#9f1239' }
+    }
+  };
+
+  // Giant Boss Tank Template (for Survival Wave 3 & 5)
+  const BOSS_TEMPLATE = {
+    id: 'boss', name: 'DREADNOUGHT BOSS', r: 42,
+    speed: 175, fireCd: 0.85, specialCd: 4.2, dashCd: 5.5, shieldCd: 8.5,
+    dmg: 16, specialDmg: 20, specialSplash: 68, specialType: 'boss_fan',
+    bulletSpeed: 610, specialSpeed: 680,
+    bodyScale: 0.72, barrelScale: 0.84,
+    body: 'tankBody_huge_outline', barrel: 'specialBarrel5_outline', bullet: 'bulletRed2_outline',
+    color: '#ef4444', dark: '#7f1d1d'
+  };
+
+  // Survival Waves (1P vs Waves & Bosses)
+  const SURVIVAL_WAVES = [
+    { wave: 1, title: 'ĐỢT 1 · TRINH SÁT',    enemies: [{ cls: 'striker', hpMult: 0.68, dmgMult: 0.60 }] },
+    { wave: 2, title: 'ĐỢT 2 · GỌNG KÌM',     enemies: [{ cls: 'vanguard', hpMult: 0.65, dmgMult: 0.58 }, { cls: 'striker', hpMult: 0.60, dmgMult: 0.55 }] },
+    { wave: 3, title: '⚠️ ĐỢT 3 · BOSS HẠNG NẶNG', boss: { hp: 290, dmgMult: 0.80, name: 'IRON DREADNOUGHT' }, enemies: [] },
+    { wave: 4, title: 'ĐỢT 4 · BIỆT ĐỘI TINH NHUỆ', enemies: [{ cls: 'ricochet', hpMult: 0.78, dmgMult: 0.68 }, { cls: 'titan', hpMult: 0.75, dmgMult: 0.68 }] },
+    { wave: 5, title: '☠️ ĐỢT 5 · SIÊU BOSS TỐI THƯỢNG', boss: { hp: 420, dmgMult: 0.95, name: 'OMEGA TITAN' }, enemies: [{ cls: 'striker', hpMult: 0.65, dmgMult: 0.55 }] }
+  ];
+
+  // Fair & Balanced AI Presets
+  const AI_PRESETS = {
+    easy:   { label: 'AI Dễ',     hpMult: 0.75, dmgMult: 0.65, speedMult: 0.74, fireCdMult: 1.85, aimError: 0.28, dodgeChance: 0.08, contestCrate: false, leadFactor: 0.0,  turnRate: 6.8,  telegraphDur: 0.45, rewardCoins: 35 },
+    normal: { label: 'AI Thường', hpMult: 0.90, dmgMult: 0.82, speedMult: 0.86, fireCdMult: 1.38, aimError: 0.15, dodgeChance: 0.22, contestCrate: true,  leadFactor: 0.12, turnRate: 9.2,  telegraphDur: 0.35, rewardCoins: 60 },
+    hard:   { label: 'AI Khó',    hpMult: 1.05, dmgMult: 1.00, speedMult: 0.96, fireCdMult: 1.08, aimError: 0.06, dodgeChance: 0.48, contestCrate: true,  leadFactor: 0.40, turnRate: 13.0, telegraphDur: 0.24, rewardCoins: 95 }
+  };
+
+  // 3 Arena Maps
+  const MAPS = {
+    grassland: {
+      id: 'grassland', name: 'Thảo Nguyên', fullName: 'Thảo Nguyên Chiến Trận', biome: 'grass',
+      spawns: [{ x: 150, y: 450, a: 0 }, { x: 1450, y: 450, a: Math.PI }, { x: 1440, y: 210, a: Math.PI }, { x: 1440, y: 690, a: Math.PI }],
+      walls: [
+        { x: 320, y: 170, w: 64, h: 168, sprite: 'crateMetal' },
+        { x: 320, y: 562, w: 64, h: 168, sprite: 'crateMetal' },
+        { x: 1216, y: 170, w: 64, h: 168, sprite: 'crateMetal' },
+        { x: 1216, y: 562, w: 64, h: 168, sprite: 'crateMetal' },
+        { x: 704, y: 120, w: 192, h: 56, sprite: 'crateMetal' },
+        { x: 704, y: 724, w: 192, h: 56, sprite: 'crateMetal' }
+      ],
+      barricades: [
+        { x: 520, y: 396, w: 52, h: 108, hp: 55, sprite: 'crateWood' },
+        { x: 1028, y: 396, w: 52, h: 108, hp: 55, sprite: 'crateWood' },
+        { x: 748, y: 274, w: 104, h: 40, hp: 45, sprite: 'sandbagBrown' },
+        { x: 748, y: 586, w: 104, h: 40, hp: 45, sprite: 'sandbagBrown' }
+      ],
+      explosiveBarrels: [
+        { x: 640, y: 310, r: 22 }, { x: 960, y: 590, r: 22 },
+        { x: 640, y: 590, r: 22 }, { x: 960, y: 310, r: 22 }
+      ],
+      boostPads: [
+        { x: 540, y: 150, w: 88, h: 46, dir: 1 },
+        { x: 972, y: 704, w: 88, h: 46, dir: -1 }
+      ],
+      stealthZones: [
+        { x: 440, y: 650, w: 150, h: 140, treeStyle: 'green' },
+        { x: 1010, y: 110, w: 150, h: 140, treeStyle: 'green' }
+      ]
+    },
+    desert: {
+      id: 'desert', name: 'Hẻm Sa Mạc', fullName: 'Hẻm Núi Sa Mạc', biome: 'sand',
+      spawns: [{ x: 150, y: 450, a: 0 }, { x: 1450, y: 450, a: Math.PI }, { x: 1420, y: 190, a: Math.PI }, { x: 1420, y: 710, a: Math.PI }],
+      walls: [
+        { x: 350, y: 260, w: 72, h: 144, sprite: 'crateMetal' },
+        { x: 1178, y: 496, w: 72, h: 144, sprite: 'crateMetal' },
+        { x: 600, y: 110, w: 144, h: 64, sprite: 'crateMetal' },
+        { x: 856, y: 726, w: 144, h: 64, sprite: 'crateMetal' },
+        { x: 600, y: 600, w: 64, h: 130, sprite: 'crateMetal' },
+        { x: 936, y: 170, w: 64, h: 130, sprite: 'crateMetal' }
+      ],
+      barricades: [
+        { x: 480, y: 480, w: 96, h: 42, hp: 55, sprite: 'sandbagBeige' },
+        { x: 1024, y: 378, w: 96, h: 42, hp: 55, sprite: 'sandbagBeige' },
+        { x: 774, y: 388, w: 52, h: 124, hp: 65, sprite: 'barricadeMetal' }
+      ],
+      explosiveBarrels: [
+        { x: 470, y: 220, r: 22 }, { x: 1130, y: 680, r: 22 },
+        { x: 800, y: 220, r: 22 }, { x: 800, y: 680, r: 22 }
+      ],
+      boostPads: [
+        { x: 240, y: 680, w: 88, h: 46, dir: 1 },
+        { x: 1272, y: 174, w: 88, h: 46, dir: -1 }
+      ],
+      stealthZones: [
+        { x: 250, y: 110, w: 150, h: 130, treeStyle: 'brown' },
+        { x: 1200, y: 660, w: 150, h: 130, treeStyle: 'brown' }
+      ]
+    },
+    cyber: {
+      id: 'cyber', name: 'Cyber Neon', fullName: 'Đấu Trường Cyber', biome: 'cyber',
+      spawns: [{ x: 150, y: 450, a: 0 }, { x: 1450, y: 450, a: Math.PI }, { x: 1440, y: 200, a: Math.PI }, { x: 1440, y: 700, a: Math.PI }],
+      walls: [
+        { x: 290, y: 165, w: 60, h: 170, sprite: null },
+        { x: 290, y: 565, w: 60, h: 170, sprite: null },
+        { x: 1250, y: 165, w: 60, h: 170, sprite: null },
+        { x: 1250, y: 565, w: 60, h: 170, sprite: null },
+        { x: 690, y: 110, w: 220, h: 46, sprite: null },
+        { x: 690, y: 744, w: 220, h: 46, sprite: null }
+      ],
+      barricades: [
+        { x: 485, y: 398, w: 40, h: 104, hp: 55, sprite: 'barricadeMetal' },
+        { x: 1075, y: 398, w: 40, h: 104, hp: 55, sprite: 'barricadeMetal' },
+        { x: 756, y: 232, w: 88, h: 32, hp: 45, sprite: 'barricadeMetal' },
+        { x: 756, y: 636, w: 88, h: 32, hp: 45, sprite: 'barricadeMetal' }
+      ],
+      explosiveBarrels: [
+        { x: 580, y: 450, r: 22 }, { x: 1020, y: 450, r: 22 }
+      ],
+      boostPads: [
+        { x: 560, y: 185, w: 88, h: 46, dir: 1 },
+        { x: 952, y: 669, w: 88, h: 46, dir: -1 }
+      ],
+      stealthZones: [
+        { x: 420, y: 640, w: 140, h: 135, treeStyle: 'holo' },
+        { x: 1040, y: 125, w: 140, h: 135, treeStyle: 'holo' }
+      ]
+    }
+  };
+
+  // Garage Upgrades (saved via localStorage, applied in Solo / Survival)
+  const UPGRADES = {
+    armor:    { id: 'armor',    name: 'Giáp Hợp Kim',  desc: '+8% Máu tối đa / cấp', maxLv: 5, baseCost: 40, stepCost: 35 },
+    firepower:{ id: 'firepower',name: 'Nòng Xung Lực', desc: '+7% Sát thương / cấp', maxLv: 5, baseCost: 45, stepCost: 40 },
+    reload:   { id: 'reload',   name: 'Nạp Đạn Nhanh', desc: '-6% Hồi chiêu / cấp',  maxLv: 5, baseCost: 45, stepCost: 40 }
+  };
+
+  // Persistent SaveManager (localStorage)
+  const SAVE_KEY = 'cyber_tank_arena_save_v2';
+  const DEFAULT_SAVE = {
+    coins: 120, // Starter gift so player can unlock Ricochet or try upgrades right away
+    wins: 0,
+    streak: 0,
+    bestStreak: 0,
+    bestWave: 0,
+    cratesCollected: 0,
+    unlockedTanks: ['vanguard', 'striker', 'titan'],
+    upgrades: { armor: 0, firepower: 0, reload: 0 }
+  };
+
+  const SaveManager = {
+    data: JSON.parse(JSON.stringify(DEFAULT_SAVE)),
+    load() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          this.data = Object.assign(JSON.parse(JSON.stringify(DEFAULT_SAVE)), parsed);
+          this.data.upgrades = Object.assign({ armor: 0, firepower: 0, reload: 0 }, parsed.upgrades || {});
+          if (!Array.isArray(this.data.unlockedTanks)) this.data.unlockedTanks = ['vanguard', 'striker', 'titan'];
+        }
+      } catch (_) {}
+      return this.data;
+    },
+    save() {
+      try { localStorage.setItem(SAVE_KEY, JSON.stringify(this.data)); } catch (_) {}
+    },
+    addCoins(n) {
+      this.data.coins = Math.max(0, Math.round(this.data.coins + n));
+      this.save();
+    },
+    isUnlocked(tankId) {
+      return this.data.unlockedTanks.includes(tankId) || (TANK_CLASSES[tankId] && TANK_CLASSES[tankId].cost === 0);
+    },
+    unlockTank(tankId) {
+      const cls = TANK_CLASSES[tankId];
+      if (!cls || this.isUnlocked(tankId)) return true;
+      if (this.data.coins < cls.cost) return false;
+      this.data.coins -= cls.cost;
+      this.data.unlockedTanks.push(tankId);
+      this.save();
+      return true;
+    },
+    getUpgradeCost(id) {
+      const u = UPGRADES[id];
+      const lv = this.data.upgrades[id] || 0;
+      return u.baseCost + lv * u.stepCost;
+    },
+    buyUpgrade(id) {
+      const u = UPGRADES[id];
+      const lv = this.data.upgrades[id] || 0;
+      if (!u || lv >= u.maxLv) return false;
+      const cost = this.getUpgradeCost(id);
+      if (this.data.coins < cost) return false;
+      this.data.coins -= cost;
+      this.data.upgrades[id] = lv + 1;
+      this.save();
+      return true;
+    }
+  };
+  SaveManager.load();
+
+  global.GameData = {
+    WORLD_W, WORLD_H, CELL, GRID_COLS, GRID_ROWS,
+    ASSET_BASE, SPRITE_LIST, AIRDROP_SKILLS, TANK_CLASSES,
+    BOSS_TEMPLATE, SURVIVAL_WAVES, AI_PRESETS, MAPS, UPGRADES, SaveManager
+  };
+})(window);
