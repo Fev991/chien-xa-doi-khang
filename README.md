@@ -46,4 +46,7 @@ git push
 ```
 
 ## Bản quyền Asset
-Sprite xe tăng, bản đồ và hiệu ứng nổ sử dụng bộ tài nguyên **Top-Down Tanks Redux** của **Kenney** theo giấy phép **CC0 1.0 Universal (Public Domain)** ([License.txt](assets/kenney/License.txt)).
+- **Chiến xa HD, Tháp pháo, Bánh xích, Đạn, Vụ nổ 9 khung hình:** *Free 2D Battle Tank Game Assets* (CraftPix.net qua OpenGameArt).
+- **Máy bay B-17 Air-Drop:** *Top Down Planes Sprites Pack* (Unlucky Studio — CC0).
+- **Sàn Cyber Hex, Cổng dịch chuyển 3D & Texture mặt đất/tường HD:** Tatermand, VividReality & OpenGameArt CC0 packs ([CREDITS.txt](assets/hd/CREDITS.txt)).
+- **Vật cản, thùng xăng, bụi cây:** *Top-Down Tanks Redux* của **Kenney** (CC0 — [License.txt](assets/kenney/License.txt)).

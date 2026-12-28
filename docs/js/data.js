@@ -8,23 +8,28 @@
   const GRID_ROWS = Math.ceil(WORLD_H / CELL);
 
   const ASSET_BASE = './assets/kenney/';
+  const HD_ASSET_BASE = './assets/hd/';
   const SPRITE_LIST = [
-    'tankBody_blue_outline', 'tankBlue_barrel2_outline', 'tankBlue_barrel1_outline', 'tankBlue_barrel3_outline',
-    'tankBody_red_outline', 'tankRed_barrel2_outline', 'tankRed_barrel1_outline', 'tankRed_barrel3_outline',
-    'tankBody_green_outline', 'tankGreen_barrel3_outline',
-    'tankBody_sand_outline', 'tankSand_barrel3_outline', 'tankSand_barrel2_outline',
-    'tankBody_dark_outline', 'tankBody_darkLarge_outline', 'tankDark_barrel3_outline', 'tankDark_barrel2_outline',
-    'tankBody_bigRed_outline', 'specialBarrel5_outline', 'tankBody_huge_outline',
-    'bulletBlue2_outline', 'bulletRed2_outline', 'bulletGreen2_outline', 'bulletSand2_outline', 'bulletDark2_outline',
-    'shotOrange', 'shotLarge',
-    'explosion1', 'explosion2', 'explosion3', 'explosion4', 'explosion5',
     'explosionSmoke1', 'explosionSmoke2', 'explosionSmoke3', 'explosionSmoke4', 'explosionSmoke5',
-    'tileGrass1', 'tileGrass2', 'tileGrass_roadEast', 'tileGrass_roadNorth', 'tileGrass_roadCrossingRound',
-    'tileSand1', 'tileSand2', 'tileSand_roadEast', 'tileSand_roadNorth', 'tileSand_roadCrossing',
     'crateMetal', 'crateWood', 'barricadeMetal', 'barricadeWood',
     'sandbagBrown', 'sandbagBeige',
     'treeGreen_large', 'treeGreen_small', 'treeBrown_large', 'treeBrown_small',
     'barrelRed_top', 'barrelRust_top', 'oilSpill_large', 'tracksDouble'
+  ];
+  const HD_SPRITE_LIST = [
+    'hull_vanguard_p1.png', 'gun_vanguard_p1.png', 'hull_vanguard_p2.png', 'gun_vanguard_p2.png',
+    'hull_striker_p1.png', 'gun_striker_p1.png', 'hull_striker_p2.png', 'gun_striker_p2.png',
+    'hull_titan_p1.png', 'gun_titan_p1.png', 'hull_titan_p2.png', 'gun_titan_p2.png',
+    'hull_ricochet_p1.png', 'gun_ricochet_p1.png', 'hull_ricochet_p2.png', 'gun_ricochet_p2.png',
+    'hull_boss.png', 'gun_boss.png',
+    'track_a.png', 'track_b.png',
+    'shell_light.png', 'shell_medium.png', 'shell_heavy.png', 'shell_sniper.png', 'shell_plasma.png', 'shell_grenade.png',
+    'flash_a.png', 'flash_b.png', 'exhaust_fire.png', 'tire_track.png',
+    'exp_0.png', 'exp_1.png', 'exp_2.png', 'exp_3.png', 'exp_4.png', 'exp_5.png', 'exp_6.png', 'exp_7.png', 'exp_8.png',
+    'plane_b17_1.png', 'plane_b17_2.png', 'plane_b17_3.png',
+    'portal_sheet.png',
+    'ground_grass.jpg', 'ground_sand.jpg', 'ground_cyber.jpg', 'ground_arctic.jpg', 'ground_ice.jpg', 'ground_volcano.jpg', 'ground_lava.jpg',
+    'wall_brick.jpg', 'wall_concrete.jpg', 'wall_cyber.jpg', 'wall_obsidian.jpg'
   ];
 
   // 5 Special Air-Drop Power-Ups (100% straight-line skill projectiles — fair to dodge!)
@@ -46,9 +51,9 @@
       fireCd: 0.34, specialCd: 4.2, dashCd: 2.8, shieldCd: 6.5,
       dmg: 13, specialDmg: 28, specialSplash: 82, specialType: 'plasma',
       bulletSpeed: 690, specialSpeed: 850, bounces: 0, specialBounces: 0,
-      bodyScale: 0.62, barrelScale: 0.64,
-      p1: { body: 'tankBody_blue_outline', barrel: 'tankBlue_barrel2_outline', bullet: 'bulletBlue2_outline', color: '#38bdf8', dark: '#0369a1' },
-      p2: { body: 'tankBody_red_outline',  barrel: 'tankRed_barrel2_outline',  bullet: 'bulletRed2_outline',  color: '#f97316', dark: '#9a3412' }
+      bodyScale: 0.40, barrelScale: 0.40,
+      p1: { body: 'hull_vanguard_p1', barrel: 'gun_vanguard_p1', bullet: 'shell_medium', color: '#38bdf8', dark: '#0369a1' },
+      p2: { body: 'hull_vanguard_p2', barrel: 'gun_vanguard_p2', bullet: 'shell_medium', color: '#f97316', dark: '#9a3412' }
     },
     striker: {
       id: 'striker', name: 'STRIKER', role: 'Cơ động', cost: 0,
@@ -58,33 +63,33 @@
       fireCd: 0.24, specialCd: 3.8, dashCd: 2.3, shieldCd: 6.5,
       dmg: 10, specialDmg: 15, specialSplash: 48, specialType: 'fan3',
       bulletSpeed: 745, specialSpeed: 790, bounces: 0, specialBounces: 0,
-      bodyScale: 0.58, barrelScale: 0.62,
-      p1: { body: 'tankBody_green_outline', barrel: 'tankGreen_barrel3_outline', bullet: 'bulletGreen2_outline', color: '#10b981', dark: '#047857' },
-      p2: { body: 'tankBody_sand_outline',  barrel: 'tankSand_barrel3_outline',  bullet: 'bulletSand2_outline',  color: '#f59e0b', dark: '#b45309' }
+      bodyScale: 0.37, barrelScale: 0.38,
+      p1: { body: 'hull_striker_p1', barrel: 'gun_striker_p1', bullet: 'shell_sniper', color: '#10b981', dark: '#047857' },
+      p2: { body: 'hull_striker_p2', barrel: 'gun_striker_p2', bullet: 'shell_light',  color: '#f59e0b', dark: '#b45309' }
     },
     titan: {
       id: 'titan', name: 'TITAN', role: 'Hạng nặng', cost: 0,
-      spDesc: 'Pháo công phá hạng nặng nổ rộng 112px',
+      spDesc: 'Pháo 2 nòng công phá hạng nặng nổ 112px',
       bars: { hp: 100, spd: 62, atk: 98 },
       hp: 150, speed: 240, r: 28,
       fireCd: 0.48, specialCd: 4.8, dashCd: 3.4, shieldCd: 6.0,
       dmg: 20, specialDmg: 38, specialSplash: 112, specialType: 'heavy',
       bulletSpeed: 645, specialSpeed: 765, bounces: 0, specialBounces: 0,
-      bodyScale: 0.56, barrelScale: 0.68,
-      p1: { body: 'tankBody_darkLarge_outline', barrel: 'tankDark_barrel3_outline', bullet: 'bulletDark2_outline', color: '#7dd3fc', dark: '#334155' },
-      p2: { body: 'tankBody_bigRed_outline',    barrel: 'specialBarrel5_outline',   bullet: 'bulletRed2_outline',  color: '#ef4444', dark: '#7f1d1d' }
+      bodyScale: 0.45, barrelScale: 0.44,
+      p1: { body: 'hull_titan_p1', barrel: 'gun_titan_p1', bullet: 'shell_heavy',   color: '#4ade80', dark: '#166534' },
+      p2: { body: 'hull_titan_p2', barrel: 'gun_titan_p2', bullet: 'shell_grenade', color: '#ef4444', dark: '#7f1d1d' }
     },
     ricochet: {
       id: 'ricochet', name: 'RICOCHET', role: 'Bắn nảy', cost: 100,
-      spDesc: 'Đạn nảy tường 2 lần + Siêu tia nảy 4 lần!',
+      spDesc: 'Đạn Plasma nảy tường 2 lần + Siêu tia 4 lần!',
       bars: { hp: 68, spd: 86, atk: 88 },
       hp: 105, speed: 302, r: 24,
       fireCd: 0.36, specialCd: 4.0, dashCd: 2.6, shieldCd: 6.5,
       dmg: 15, specialDmg: 26, specialSplash: 56, specialType: 'ricochet_burst',
       bulletSpeed: 790, specialSpeed: 910, bounces: 2, specialBounces: 4,
-      bodyScale: 0.61, barrelScale: 0.64,
-      p1: { body: 'tankBody_dark_outline', barrel: 'tankBlue_barrel1_outline', bullet: 'bulletBlue2_outline', color: '#22d3ee', dark: '#155e75' },
-      p2: { body: 'tankBody_sand_outline', barrel: 'tankRed_barrel1_outline',  bullet: 'bulletRed2_outline',  color: '#fb7185', dark: '#9f1239' }
+      bodyScale: 0.39, barrelScale: 0.39,
+      p1: { body: 'hull_ricochet_p1', barrel: 'gun_ricochet_p1', bullet: 'shell_plasma', color: '#22d3ee', dark: '#155e75' },
+      p2: { body: 'hull_ricochet_p2', barrel: 'gun_ricochet_p2', bullet: 'shell_plasma', color: '#fb7185', dark: '#9f1239' }
     }
   };
 
@@ -94,8 +99,8 @@
     speed: 175, fireCd: 0.85, specialCd: 4.2, dashCd: 5.5, shieldCd: 8.5,
     dmg: 16, specialDmg: 20, specialSplash: 68, specialType: 'boss_fan',
     bulletSpeed: 610, specialSpeed: 680,
-    bodyScale: 0.72, barrelScale: 0.84,
-    body: 'tankBody_huge_outline', barrel: 'specialBarrel5_outline', bullet: 'bulletRed2_outline',
+    bodyScale: 0.56, barrelScale: 0.54,
+    body: 'hull_boss', barrel: 'gun_boss', bullet: 'shell_grenade',
     color: '#ef4444', dark: '#7f1d1d'
   };
 
@@ -121,12 +126,12 @@
       id: 'grassland', name: 'Thảo Nguyên', fullName: 'Thảo Nguyên Chiến Trận', biome: 'grass',
       spawns: [{ x: 150, y: 450, a: 0 }, { x: 1450, y: 450, a: Math.PI }, { x: 1440, y: 210, a: Math.PI }, { x: 1440, y: 690, a: Math.PI }],
       walls: [
-        { x: 320, y: 170, w: 64, h: 168, sprite: 'crateMetal' },
-        { x: 320, y: 562, w: 64, h: 168, sprite: 'crateMetal' },
-        { x: 1216, y: 170, w: 64, h: 168, sprite: 'crateMetal' },
-        { x: 1216, y: 562, w: 64, h: 168, sprite: 'crateMetal' },
-        { x: 704, y: 120, w: 192, h: 56, sprite: 'crateMetal' },
-        { x: 704, y: 724, w: 192, h: 56, sprite: 'crateMetal' }
+        { x: 320, y: 170, w: 64, h: 168, sprite: 'wall_brick' },
+        { x: 320, y: 562, w: 64, h: 168, sprite: 'wall_brick' },
+        { x: 1216, y: 170, w: 64, h: 168, sprite: 'wall_brick' },
+        { x: 1216, y: 562, w: 64, h: 168, sprite: 'wall_brick' },
+        { x: 704, y: 120, w: 192, h: 56, sprite: 'wall_brick' },
+        { x: 704, y: 724, w: 192, h: 56, sprite: 'wall_brick' }
       ],
       barricades: [
         { x: 520, y: 396, w: 52, h: 108, hp: 55, sprite: 'crateWood' },
@@ -151,12 +156,12 @@
       id: 'desert', name: 'Hẻm Sa Mạc', fullName: 'Hẻm Núi Sa Mạc', biome: 'sand',
       spawns: [{ x: 150, y: 450, a: 0 }, { x: 1450, y: 450, a: Math.PI }, { x: 1420, y: 190, a: Math.PI }, { x: 1420, y: 710, a: Math.PI }],
       walls: [
-        { x: 350, y: 260, w: 72, h: 144, sprite: 'crateMetal' },
-        { x: 1178, y: 496, w: 72, h: 144, sprite: 'crateMetal' },
-        { x: 600, y: 110, w: 144, h: 64, sprite: 'crateMetal' },
-        { x: 856, y: 726, w: 144, h: 64, sprite: 'crateMetal' },
-        { x: 600, y: 600, w: 64, h: 130, sprite: 'crateMetal' },
-        { x: 936, y: 170, w: 64, h: 130, sprite: 'crateMetal' }
+        { x: 350, y: 260, w: 72, h: 144, sprite: 'wall_concrete' },
+        { x: 1178, y: 496, w: 72, h: 144, sprite: 'wall_concrete' },
+        { x: 600, y: 110, w: 144, h: 64, sprite: 'wall_concrete' },
+        { x: 856, y: 726, w: 144, h: 64, sprite: 'wall_concrete' },
+        { x: 600, y: 600, w: 64, h: 130, sprite: 'wall_concrete' },
+        { x: 936, y: 170, w: 64, h: 130, sprite: 'wall_concrete' }
       ],
       barricades: [
         { x: 480, y: 480, w: 96, h: 42, hp: 55, sprite: 'sandbagBeige' },
@@ -180,12 +185,12 @@
       id: 'cyber', name: 'Cyber Neon', fullName: 'Đấu Trường Cyber', biome: 'cyber',
       spawns: [{ x: 150, y: 450, a: 0 }, { x: 1450, y: 450, a: Math.PI }, { x: 1440, y: 200, a: Math.PI }, { x: 1440, y: 700, a: Math.PI }],
       walls: [
-        { x: 290, y: 165, w: 60, h: 170, sprite: null },
-        { x: 290, y: 565, w: 60, h: 170, sprite: null },
-        { x: 1250, y: 165, w: 60, h: 170, sprite: null },
-        { x: 1250, y: 565, w: 60, h: 170, sprite: null },
-        { x: 690, y: 110, w: 220, h: 46, sprite: null },
-        { x: 690, y: 744, w: 220, h: 46, sprite: null }
+        { x: 290, y: 165, w: 60, h: 170, sprite: 'wall_cyber' },
+        { x: 290, y: 565, w: 60, h: 170, sprite: 'wall_cyber' },
+        { x: 1250, y: 165, w: 60, h: 170, sprite: 'wall_cyber' },
+        { x: 1250, y: 565, w: 60, h: 170, sprite: 'wall_cyber' },
+        { x: 690, y: 110, w: 220, h: 46, sprite: 'wall_cyber' },
+        { x: 690, y: 744, w: 220, h: 46, sprite: 'wall_cyber' }
       ],
       barricades: [
         { x: 485, y: 398, w: 40, h: 104, hp: 55, sprite: 'barricadeMetal' },
@@ -209,11 +214,11 @@
       id: 'arctic', name: 'Bắc Cực Băng', fullName: 'Bắc Cực Băng Giá', biome: 'arctic',
       spawns: [{ x: 150, y: 450, a: 0 }, { x: 1450, y: 450, a: Math.PI }, { x: 180, y: 210, a: 0 }, { x: 1420, y: 690, a: Math.PI }],
       walls: [
-        { x: 340, y: 150, w: 66, h: 160, sprite: 'crateMetal' },
-        { x: 340, y: 590, w: 66, h: 160, sprite: 'crateMetal' },
-        { x: 1194, y: 150, w: 66, h: 160, sprite: 'crateMetal' },
-        { x: 1194, y: 590, w: 66, h: 160, sprite: 'crateMetal' },
-        { x: 740, y: 390, w: 120, h: 120, sprite: 'crateMetal' }
+        { x: 340, y: 150, w: 66, h: 160, sprite: 'wall_concrete' },
+        { x: 340, y: 590, w: 66, h: 160, sprite: 'wall_concrete' },
+        { x: 1194, y: 150, w: 66, h: 160, sprite: 'wall_concrete' },
+        { x: 1194, y: 590, w: 66, h: 160, sprite: 'wall_concrete' },
+        { x: 740, y: 390, w: 120, h: 120, sprite: 'wall_concrete' }
       ],
       barricades: [
         { x: 540, y: 230, w: 96, h: 38, hp: 50, sprite: 'barricadeMetal' },
@@ -242,12 +247,12 @@
       id: 'volcano', name: 'Pháo Đài Nham', fullName: 'Pháo Đài Dung Nham', biome: 'volcano',
       spawns: [{ x: 150, y: 450, a: 0 }, { x: 1450, y: 450, a: Math.PI }, { x: 170, y: 690, a: 0 }, { x: 1430, y: 210, a: Math.PI }],
       walls: [
-        { x: 320, y: 340, w: 62, h: 220, sprite: null },
-        { x: 1218, y: 340, w: 62, h: 220, sprite: null },
-        { x: 640, y: 120, w: 110, h: 52, sprite: null },
-        { x: 850, y: 120, w: 110, h: 52, sprite: null },
-        { x: 640, y: 728, w: 110, h: 52, sprite: null },
-        { x: 850, y: 728, w: 110, h: 52, sprite: null }
+        { x: 320, y: 340, w: 62, h: 220, sprite: 'wall_obsidian' },
+        { x: 1218, y: 340, w: 62, h: 220, sprite: 'wall_obsidian' },
+        { x: 640, y: 120, w: 110, h: 52, sprite: 'wall_obsidian' },
+        { x: 850, y: 120, w: 110, h: 52, sprite: 'wall_obsidian' },
+        { x: 640, y: 728, w: 110, h: 52, sprite: 'wall_obsidian' },
+        { x: 850, y: 728, w: 110, h: 52, sprite: 'wall_obsidian' }
       ],
       barricades: [
         { x: 560, y: 396, w: 46, h: 108, hp: 55, sprite: 'barricadeMetal' },
@@ -387,7 +392,7 @@
 
   global.GameData = {
     WORLD_W, WORLD_H, CELL, GRID_COLS, GRID_ROWS,
-    ASSET_BASE, SPRITE_LIST, AIRDROP_SKILLS, TANK_CLASSES,
+    ASSET_BASE, HD_ASSET_BASE, SPRITE_LIST, HD_SPRITE_LIST, AIRDROP_SKILLS, TANK_CLASSES,
     BOSS_TEMPLATE, SURVIVAL_WAVES, AI_PRESETS, MAPS, UPGRADES,
     ACHIEVEMENTS, EMOTES, SaveManager
   };

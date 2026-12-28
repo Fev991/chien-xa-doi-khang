@@ -1,0 +1,27 @@
+HD 2D Assets Credits & Open Licenses
+====================================
+
+1. Free 2D Battle Tank Game Assets (Hulls, Turrets, Tracks, Shells, Muzzle Flashes, Exhaust Fire, 9-Frame Explosions)
+   - Source: CraftPix.net via OpenGameArt.org (https://opengameart.org/content/2d-battle-tanks)
+   - License: Free / OpenGameArt distribution (CC0 / CraftPix Freebie License)
+
+2. Top Down Planes Sprites Pack (B-17 4-Engine Stealth Bomber with 3-frame animated propellers)
+   - Author: Unlucky Studio via OpenGameArt.org (https://opengameart.org/content/top-down-planes-sprites-pack)
+   - License: CC0 1.0 Universal (Public Domain)
+
+3. Top-Down Tanks Shooter Pack — Blue Hexagonal Sci-Fi Floor Texture (BlueTexture.png)
+   - Author: Tatermand via OpenGameArt.org (https://opengameart.org/content/top-down-tanks-shooter-pack)
+   - License: CC-BY-SA 3.0
+
+4. Teleporter Circle (5-frame glowing rune teleporter portal)
+   - Author: VividReality via OpenGameArt.org (https://opengameart.org/content/teleporter-circle)
+   - License: CC-BY 3.0 / CC0
+
+5. Seamless Terrain & Fortification Wall Textures:
+   - Clover Grass, Arid Desert Sand & Brick Wall: "Seamless 2" (https://opengameart.org/content/seamless-2) — CC0
+   - Steel Plates, Concrete Slabs & Cracked Basalt Stone: "Metal+Stone Textures" (https://opengameart.org/content/metalstone-textures) — CC0 / CC-BY
+   - Arctic Snow & Glossy Ice: "Snow and Ice - Batch of 15 Seamless Textures" (https://opengameart.org/content/snow-and-ice-batch-of-15-seamless-textures-with-normalmaps) — CC0
+   - Volcanic Magma: "Seamless Space Rocks Textures pack (512px) — Lava Planet" (https://opengameart.org/content/seamless-space-rocks-textures-pack-512px) — CC0
+
+6. Props, Barrels, Crates, Barricades, Trees & Sandbags:
+   - Author: Kenney (Top-Down Tanks Redux, assets/kenney/) — CC0 1.0 Universal

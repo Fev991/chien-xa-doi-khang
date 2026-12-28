@@ -1,7 +1,7 @@
 {
-  "version": "1.2.0",
-  "build": 4,
+  "version": "1.3.0",
+  "build": 5,
   "minApkVersion": 1,
   "manifestUrl": "https://fev991.github.io/chien-xa-doi-khang/ota/version.json",
-  "notes": "2 bản đồ mới (Bắc Cực Mặt Băng & Dung Nham Cổng Dịch Chuyển), 2v2 Đồng Đội, Thành Tựu Thưởng Xu & Biểu Cảm"
+  "notes": "Đại nâng cấp đồ họa HD từ OpenGameArt & CraftPix: Model 5 chiến xa 2D siêu chi tiết, bánh xích động, máy bay B-17, cổng dịch chuyển 3D, vụ nổ 9 khung hình & texture HD cho cả 5 bản đồ"
 }
